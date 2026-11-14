@@ -1,4 +1,4 @@
-// 独立大模型调用测试：与 /api/analyze 相同的配置解析与流式调用方式
+// 独立大模型调用测试：与 /api/analyze 相同的配置解析与流式调用方式 demo
 // 用法（Node >= 20.6，在 bazi 目录下执行，复用项目 node_modules 里的 openai）：
 //   node --env-file=.env test-llm.mjs            # 用 .env 里的模型
 //   node --env-file=.env test-llm.mjs qwen3.8-max # 临时指定模型，不改 .env
