@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GB 3102.11-1993 数学符号 · 公式编辑器</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>GB 3102.11-1993 数学符号 · 公式编辑器</h1>
+    <p>物理科学和技术中使用的数学符号｜LaTeX · Markdown · HTML 三种编辑方式</p>
+  </div>
+  <nav class="modes" id="modeTabs" role="tablist">
+    <button type="button" data-mode="md" class="active" role="tab">Markdown + LaTeX</button>
+    <button type="button" data-mode="tex" role="tab">LaTeX 公式</button>
+    <button type="button" data-mode="html" role="tab">HTML 编辑器</button>
+    <button type="button" data-mode="table" role="tab">标准速查表</button>
+  </nav>
+  <div class="top-actions">
+    <select id="exportSel" title="导出当前内容">
+      <option value="md">导出：Markdown (.md)</option>
+      <option value="html">导出：HTML 独立文件</option>
+      <option value="tex">导出：LaTeX (.tex)</option>
+    </select>
+    <button type="button" id="btnCopy">复制</button>
+    <button type="button" id="btnDownload">下载</button>
+    <button type="button" id="btnReset" class="ghost">重置示例</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ───────────── 左侧：GB 3102.11-1993 符号库 ───────────── -->
+  <aside class="panel side">
+    <div class="panel-hd">
+      <h2>符号库 · GB 3102.11-1993</h2>
+      <a class="src" target="_blank" rel="noopener"
+         href="https://zh.wikisource.org/zh-hans/GB_3102.11-1993_%E7%89%A9%E7%90%86%E7%A7%91%E5%AD%A6%E5%92%8C%E6%8A%80%E6%9C%AF%E4%B8%AD%E4%BD%BF%E7%94%A8%E7%9A%84%E6%95%B0%E5%AD%A6%E7%AC%A6%E5%8F%B7">来源</a>
+    </div>
+    <div class="side-ctl">
+      <input id="symSearch" type="search" placeholder="搜索符号 / 名称 / 项号…" autocomplete="off">
+      <div class="ctl-row">
+        <label>插入方式
+          <select id="fmtSel">
+            <option value="katex">渲染公式（KaTeX）</option>
+            <option value="tex">LaTeX 源码</option>
+            <option value="uni">Unicode 字符</option>
+            <option value="entity">HTML 实体</option>
+            <option value="mathml">MathML</option>
+          </select>
+        </label>
+      </div>
+      <label class="chk"><input type="checkbox" id="useApp"> 插入「应用」示例（有则用）</label>
+      <div class="ctl-hint" id="insertHint">插入到：Markdown 编辑器</div>
+    </div>
+    <div class="sym-list" id="symList"></div>
+  </aside>
+
+  <!-- ───────────── 右侧工作区 ───────────── -->
+  <section class="workspace">
+
+    <!-- 模式 1：Markdown + LaTeX -->
+    <div class="mode active" data-mode="md">
+      <div class="panel col">
+        <div class="panel-hd"><h2>Markdown 源（支持 $…$ / $$…$$ / \(…\) / \[…\]）</h2></div>
+        <div class="toolbar" id="mdToolbar">
+          <select id="mdBlock" title="段落格式">
+            <option value="">段落…</option>
+            <option value="#">标题 1</option>
+            <option value="##">标题 2</option>
+            <option value="###">标题 3</option>
+            <option value="####">标题 4</option>
+            <option value=">">引用</option>
+          </select>
+          <button type="button" data-md="bold" title="加粗"><b>B</b></button>
+          <button type="button" data-md="italic" title="斜体"><i>I</i></button>
+          <button type="button" data-md="code" title="行内代码">&lt;/&gt;</button>
+          <button type="button" data-md="ul" title="无序列表">• 列表</button>
+          <button type="button" data-md="ol" title="有序列表">1. 列表</button>
+          <button type="button" data-md="table" title="插入表格">表格</button>
+          <button type="button" data-md="link" title="插入链接">链接</button>
+          <button type="button" data-md="image" title="插入图片">图片</button>
+          <button type="button" data-md="hr" title="分割线">分割线</button>
+          <span class="sep"></span>
+          <button type="button" data-md="inline-math" title="行内公式">$ 行内公式</button>
+          <button type="button" data-md="block-math" title="块级公式">$$ 块级公式</button>
+          <button type="button" data-md="formula" class="primary" title="打开公式对话框">插入公式…</button>
+        </div>
+        <textarea id="mdInput" spellcheck="false" placeholder="# 在此输入 Markdown 与 LaTeX 公式…"></textarea>
+      </div>
+      <div class="panel col">
+        <div class="panel-hd">
+          <h2>预览</h2>
+          <div class="hd-actions">
+            <button type="button" id="mdCopyHtml">复制 HTML</button>
+            <button type="button" id="mdToHtml">送入 HTML 编辑器</button>
+          </div>
+        </div>
+        <div id="mdPreview" class="preview markdown"></div>
+      </div>
+    </div>
+
+    <!-- 模式 2：LaTeX 公式 -->
+    <div class="mode" data-mode="tex">
+      <div class="panel col">
+        <div class="panel-hd"><h2>LaTeX 公式源码</h2></div>
+        <div class="toolbar">
+          <label class="chk"><input type="radio" name="texDisplay" value="0"> 行内</label>
+          <label class="chk"><input type="radio" name="texDisplay" value="1" checked> 块级</label>
+          <span class="sep"></span>
+          <button type="button" id="texToMd">插入到 Markdown</button>
+          <button type="button" id="texToHtml">插入到 HTML 编辑器</button>
+          <button type="button" id="texClear" class="ghost">清空</button>
+        </div>
+        <textarea id="texInput" spellcheck="false" placeholder="\int_{a}^{b} f(x)\,\mathrm{d}x"></textarea>
+        <div class="tpl-wrap">
+          <div class="tpl-hd">常用公式模板（点击载入）</div>
+          <div id="tplList" class="tpl-list"></div>
+        </div>
+      </div>
+      <div class="panel col">
+        <div class="panel-hd">
+          <h2>渲染结果</h2>
+          <div class="hd-actions">
+            <button type="button" id="texCopyTex">复制 LaTeX</button>
+          </div>
+        </div>
+        <div id="texPreview" class="preview tex-preview"></div>
+        <div id="texError" class="err" hidden></div>
+        <div class="panel-hd sub">
+          <h2>输出</h2>
+          <div class="hd-actions">
+            <select id="texOutKind">
+              <option value="mathml">MathML</option>
+              <option value="html">KaTeX HTML</option>
+            </select>
+            <button type="button" id="texCopyOut">复制</button>
+          </div>
+        </div>
+        <pre id="texOut" class="code"></pre>
+      </div>
+    </div>
+
+    <!-- 模式 3：HTML 编辑器（所见即所得 + 选项插入） -->
+    <div class="mode" data-mode="html">
+      <div class="panel col">
+        <div class="panel-hd"><h2>HTML 编辑器（所见即所得）</h2></div>
+        <div class="toolbar" id="htmlToolbar">
+          <select id="htmlBlock" title="段落格式">
+            <option value="">段落格式…</option>
+            <option value="p">正文</option>
+            <option value="h1">标题 1</option>
+            <option value="h2">标题 2</option>
+            <option value="h3">标题 3</option>
+            <option value="h4">标题 4</option>
+            <option value="blockquote">引用</option>
+            <option value="pre">代码块</option>
+          </select>
+          <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="斜体"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="下划线"><u>U</u></button>
+          <button type="button" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+          <button type="button" data-cmd="superscript" title="上标">x²</button>
+          <button type="button" data-cmd="subscript" title="下标">x₂</button>
+          <span class="sep"></span>
+          <select id="htmlInsert" title="通过选项插入元素">
+            <option value="">插入元素…</option>
+            <option value="hr">水平线</option>
+            <option value="link">链接…</option>
+            <option value="image">图片…</option>
+            <option value="table">表格…</option>
+            <option value="ul">无序列表</option>
+            <option value="ol">有序列表</option>
+            <option value="quote">引用块</option>
+            <option value="code">代码块</option>
+            <option value="sup">上标文字</option>
+            <option value="sub">下标文字</option>
+            <option value="br">换行</option>
+            <option value="nbsp">不换行空格</option>
+          </select>
+          <select id="htmlSymbol" title="通过选项插入 GB 3102.11 符号"></select>
+          <select id="htmlTpl" title="通过选项插入公式模板"></select>
+          <button type="button" id="htmlFormula" class="primary">插入公式…</button>
+          <span class="sep"></span>
+          <button type="button" data-cmd="undo" title="撤销">撤销</button>
+          <button type="button" data-cmd="redo" title="重做">重做</button>
+          <button type="button" data-cmd="removeFormat" title="清除格式">清除格式</button>
+        </div>
+        <div id="htmlEditor" class="editor" contenteditable="true" spellcheck="false"></div>
+      </div>
+      <div class="panel col">
+        <div class="panel-hd">
+          <h2>HTML 源码（可直接编辑）</h2>
+          <div class="hd-actions">
+            <button type="button" id="htmlCopySrc">复制源码</button>
+            <button type="button" id="htmlToMd">转为 Markdown</button>
+          </div>
+        </div>
+        <textarea id="htmlSource" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <!-- 模式 4：标准速查表 -->
+    <div class="mode" data-mode="table">
+      <div class="panel col">
+        <div class="panel-hd">
+          <h2>GB 3102.11-1993 速查表</h2>
+          <div class="hd-actions">
+            <input id="tableSearch" type="search" placeholder="筛选符号 / 名称 / 项号…" autocomplete="off">
+            <select id="tableSection"><option value="">全部章节</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="stdTable">
+            <thead><tr>
+              <th class="c-no">项号</th>
+              <th class="c-sym">符号 / 表达式</th>
+              <th class="c-app">应用</th>
+              <th class="c-name">意义或读法</th>
+              <th class="c-remark">备注及示例</th>
+              <th class="c-tex">LaTeX</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dlgTitle"></h3>
+    <div id="dlgBody"></div>
+    <div class="dlg-actions">
+      <button type="button" id="dlgCancel">取消</button>
+      <button type="submit" id="dlgOk" class="primary">确定</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/marked/marked.umd.js"></script>
+<script src="vendor/turndown/turndown.js"></script>
+<script src="vendor/turndown/turndown-plugin-gfm.js"></script>
+<script src="js/gb3102-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
