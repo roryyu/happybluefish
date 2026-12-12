@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "bazi",
-      cwd: "/workspace",
+      cwd: "/root/happybluefish",
       script: "npm",
       args: "start",
       env: {
