@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>十大经典机器学习算法 · 动画笔记</title>
+<style>
+:root{
+  --paper:#f5f1e8;
+  --paper-2:#ede7db;
+  --card:#fffdf8;
+  --ink:#14283b;
+  --ink-2:#334b5e;
+  --muted:#687786;
+  --line:#dcd4c4;
+  --line-2:#e8e1d4;
+  --blue:#1f6f8b;
+  --blue-2:#2f8aa6;
+  --red:#c9503f;
+  --gold:#d99a2b;
+  --green:#2f8a6b;
+  --violet:#7c5cbf;
+  --shadow:0 16px 40px rgba(20,40,59,.08);
+  --shadow-sm:0 6px 18px rgba(20,40,59,.06);
+  --radius:22px;
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Songti SC","STSong","Noto Serif SC",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  background:var(--paper);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 85% -5%, rgba(217,154,43,.10), transparent 60%),
+    radial-gradient(800px 700px at -10% 30%, rgba(31,111,139,.08), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(20,40,59,.018) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(20,40,59,.018) 0 1px, transparent 1px 32px),
+    var(--paper);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+code{font-family:var(--mono);font-size:.9em;background:rgba(20,40,59,.06);padding:2px 6px;border-radius:6px}
+
+/* ---------- scroll progress & top bar ---------- */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;background:transparent;pointer-events:none}
+.scroll-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold),var(--red));transition:width .1s linear}
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:58px;z-index:90;
+  display:flex;align-items:center;gap:18px;padding:0 22px;
+  background:rgba(245,241,232,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(20,40,59,.08);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14.5px;white-space:nowrap;letter-spacing:.01em}
+.brand-mark{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;font-family:var(--serif);font-style:italic;font-size:14px;font-weight:700;
+  box-shadow:0 4px 10px rgba(20,40,59,.22);
+}
+nav.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+nav.nav::-webkit-scrollbar{display:none}
+nav.nav a{
+  flex:0 0 auto;padding:5px 11px;border-radius:999px;font-size:12.5px;color:var(--muted);
+  transition:background .2s,color .2s;font-weight:600;
+}
+nav.nav a:hover{color:var(--ink);background:rgba(20,40,59,.06)}
+nav.nav a.active{background:var(--ink);color:#fff}
+main{padding-top:58px}
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 24px)}
+  .topbar{padding:0 12px;gap:10px}
+  .brand span:last-child{display:none}
+}
+
+/* ---------- hero ---------- */
+.hero{padding:74px 0 54px;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--blue);
+  background:rgba(31,111,139,.09);border:1px solid rgba(31,111,139,.18);padding:5px 12px;border-radius:999px;margin-bottom:20px;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(201,80,63,.14)}
+.hero h1{font-size:clamp(38px,5.4vw,68px);line-height:1.12;letter-spacing:-.035em;margin:0 0 20px;font-weight:850}
+.hero h1 em{font-style:normal;color:var(--blue);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:11px;background:rgba(217,154,43,.35);z-index:-1;border-radius:4px;transform:skewX(-8deg)}
+.hero-lead{font-size:17px;color:var(--ink-2);max-width:560px;margin:0 0 26px}
+.hero-lead b{color:var(--ink)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;
+  font-weight:700;font-size:14px;border:1px solid var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 8px 20px rgba(20,40,59,.22);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,40,59,.28)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,253,248,.7);font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s;
+}
+.btn-ghost:hover{background:#fff;border-color:#bfb6a3}
+.hero-stats{display:flex;gap:26px;margin-top:32px;flex-wrap:wrap}
+.hstat b{display:block;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.hstat span{font-size:12.5px;color:var(--muted)}
+.hero-art{position:relative;height:440px}
+.hcard{
+  position:absolute;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;
+  box-shadow:var(--shadow);animation:float 7s ease-in-out infinite;
+}
+.hcard .tag{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.hcard svg{display:block;width:100%;height:auto}
+.hc1{width:230px;left:2%;top:8px;transform:rotate(-4deg);animation-delay:-1s}
+.hc2{width:206px;right:0;top:120px;transform:rotate(3.5deg);animation-delay:-3s}
+.hc3{width:216px;left:12%;bottom:0;transform:rotate(-2deg);animation-delay:-5s}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media(max-width:900px){
+  .hero{padding:46px 0 30px}
+  .hero-grid{grid-template-columns:1fr;gap:20px}
+  .hero-art{height:330px;max-width:480px}
+  .hc1{width:190px}.hc2{width:170px;top:90px}.hc3{width:180px}
+}
+
+/* ---------- intro strip ---------- */
+.intro{padding:8px 0 30px}
+.intro-box{
+  background:linear-gradient(135deg,rgba(255,253,248,.95),rgba(237,231,219,.7));
+  border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-sm);
+}
+.intro-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.intro-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.intro-head p{margin:0;color:var(--muted);font-size:13.5px}
+.pipeline{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.pipe-item{
+  flex:1 1 160px;min-width:140px;background:#fffdf8;border:1px solid var(--line-2);border-radius:14px;padding:10px 13px;
+  position:relative;transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.pipe-item:hover{transform:translateY(-3px);border-color:#c9bfae;box-shadow:var(--shadow-sm)}
+.pipe-item small{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.pipe-item b{display:block;font-size:14px;margin:2px 0 1px}
+.pipe-item span{font-size:11.5px;color:var(--muted);line-height:1.45;display:block}
+.pipe-item.hl{background:var(--ink);border-color:var(--ink);color:#fff}
+.pipe-item.hl small,.pipe-item.hl span{color:rgba(255,255,255,.68)}
+
+/* ---------- section heads ---------- */
+.demo{padding:64px 0 24px;scroll-margin-top:70px}
+.demo + .demo{border-top:1px solid var(--line-2)}
+.sec-head{max-width:800px;margin-bottom:26px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:750;letter-spacing:.06em;color:var(--accent);margin-bottom:10px;text-transform:uppercase}
+.kicker .num{
+  display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;
+  background:var(--accent);color:#fff;font-family:var(--mono);font-size:12px;letter-spacing:0;box-shadow:0 5px 12px rgba(20,40,59,.16);
+}
+.kicker .pill{background:var(--accent-soft);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--accent)}
+.sec-head h2{margin:0 0 8px;font-size:clamp(27px,3.2vw,38px);letter-spacing:-.03em;line-height:1.2;font-weight:820}
+.sec-head h2 .en{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.58em;color:var(--muted);margin-left:8px;letter-spacing:0}
+.sec-head .lead{margin:0;color:var(--ink-2);font-size:15.5px;max-width:720px}
+.sec-head .lead b{color:var(--ink);background:linear-gradient(transparent 65%, var(--accent-soft) 65%)}
+
+/* ---------- demo grid & stage ---------- */
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.stage-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow);min-width:0;
+}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stage-title{font-size:13px;font-weight:750;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.stage-title i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.stage-chip{font-size:11.5px;color:var(--muted);background:rgba(20,40,59,.05);padding:3px 9px;border-radius:999px;font-weight:600}
+.canvas-wrap{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:
+    radial-gradient(circle at 22% 10%, #fffdf9, #f3ede1 75%);
+  border:1px solid var(--line-2);
+}
+.canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.canvas-wrap.ratio{aspect-ratio:16/9}
+.canvas-wrap.ratio-4-3{aspect-ratio:4/3}
+.canvas-wrap.ratio-5-4{aspect-ratio:5/4}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:13px}
+.ctrl-group{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.ctrl-group label{white-space:nowrap}
+.ctrl-group output{font-family:var(--mono);color:var(--ink);min-width:46px;text-align:right;font-size:12px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:#d8d0c0;outline:none;width:132px;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--accent);
+  border:3px solid #fff;box-shadow:0 2px 8px rgba(20,40,59,.28);cursor:grab;
+}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 2px 8px rgba(20,40,59,.28)}
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;font-size:12.5px;
+  padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s,color .2s;
+}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.metric{
+  display:inline-flex;align-items:baseline;gap:6px;background:rgba(20,40,59,.045);border-radius:10px;padding:5px 10px;
+  font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;
+}
+.metric b{font-family:var(--mono);font-size:13px;color:var(--ink);font-weight:700}
+.metric.good b{color:var(--green)}
+.metric.warn b{color:var(--red)}
+
+/* ---------- notes ---------- */
+.notes{display:flex;flex-direction:column;gap:12px}
+.note-card{background:rgba(255,253,248,.72);border:1px solid var(--line-2);border-radius:16px;padding:14px 15px}
+.note-card h4{margin:0 0 6px;font-size:12px;letter-spacing:.07em;color:var(--muted);font-weight:750;text-transform:uppercase}
+.note-card p{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.68}
+.note-card p + p{margin-top:7px}
+.note-card b{color:var(--ink)}
+.note-card.insight{background:linear-gradient(145deg,var(--accent-soft),rgba(255,253,248,.9));border-color:transparent}
+.note-card.insight h4{color:var(--accent)}
+.note-card.insight p{color:var(--ink);font-weight:550}
+.num-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num-item{background:rgba(255,253,248,.85);border:1px solid var(--line-2);border-radius:11px;padding:8px 10px}
+.num-item b{display:block;font-family:var(--mono);font-size:15px;letter-spacing:-.02em;color:var(--ink);line-height:1.3}
+.num-item span{display:block;font-size:10.5px;color:var(--muted);line-height:1.35}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:650;padding:3px 9px;border-radius:999px;background:rgba(20,40,59,.055);color:var(--ink-2)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- bars ---------- */
+.bar{height:8px;border-radius:999px;background:rgba(20,40,59,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.big{height:12px}
+.bar .spam{background:var(--red)}
+.bar .ham{background:var(--blue)}
+.bar .gold{background:var(--gold)}
+.bar .green{background:var(--green)}
+.grow-bars{display:flex;flex-direction:column;gap:8px}
+.grow-row{display:grid;grid-template-columns:86px 1fr 42px;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.grow-row b{font-family:var(--mono);text-align:right;color:var(--ink);font-size:11.5px}
+.grow-row .bar i{width:0}
+.demo.in .grow-row .bar i{width:var(--w);transition:width 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.mini-note{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+
+/* ---------- naive bayes stage ---------- */
+.bayes-stage{padding:6px 4px 2px}
+.email-box{
+  background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-sm);
+  position:relative;overflow:hidden;
+}
+.email-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--red),var(--gold))}
+.email-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--muted);margin-bottom:10px;padding-left:6px}
+.email-meta b{color:var(--ink-2)}
+.email-body{font-size:15px;font-weight:600;padding-left:6px;line-height:2.1}
+.word-chip{
+  border:1px dashed rgba(201,80,63,.45);background:rgba(201,80,63,.09);color:var(--red);
+  border-radius:9px;padding:3px 10px;font-size:14px;font-weight:750;cursor:pointer;transition:all .25s;margin:0 2px;
+}
+.word-chip.active{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 12px rgba(201,80,63,.25)}
+.word-chip:not(.active){opacity:.5;text-decoration:line-through}
+.email-tip{font-size:11px;color:var(--muted);margin-top:8px;padding-left:6px}
+.nb-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:16px;align-items:center}
+.nb-row{margin-bottom:13px}
+.nb-row-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink-2);font-weight:650;margin-bottom:5px}
+.nb-row-head b{font-family:var(--mono);color:var(--ink);font-size:14px}
+.nb-row code{display:inline-block;margin-top:5px;font-size:11px;color:var(--muted);background:rgba(20,40,59,.045)}
+.nb-result{background:linear-gradient(145deg,rgba(201,80,63,.08),rgba(217,154,43,.07));border-radius:16px;padding:14px 16px;border:1px solid rgba(201,80,63,.16)}
+.nb-result-label{font-size:11.5px;font-weight:700;color:var(--red);letter-spacing:.05em}
+.nb-big{font-family:var(--mono);font-size:44px;font-weight:750;line-height:1.15;letter-spacing:-.04em;color:var(--ink);margin:2px 0 6px}
+.nb-big small{font-size:.5em;color:var(--red);margin-left:2px}
+.micro{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.45}
+@media(max-width:720px){ .nb-grid{grid-template-columns:1fr} }
+
+/* ---------- random forest ---------- */
+.rf-stage{position:relative;padding:4px 2px 0}
+.rf-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rf-badges span{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(47,138,107,.1);color:var(--green);border:1px solid rgba(47,138,107,.18)}
+.forest{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:3px 1px;
+  min-height:132px;padding:12px 8px 8px;border-radius:14px;border:1px solid var(--line-2);
+  background:linear-gradient(180deg,#fffdf8 0%, #f4ede0 100%);position:relative;overflow:hidden;
+}
+.forest::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,transparent,rgba(120,90,50,.10))}
+.tree{
+  width:26px;height:38px;flex:0 0 auto;opacity:0;transform:translateY(12px) scale(.3);transform-origin:50% 100%;
+  transition:opacity .45s ease, transform .65s cubic-bezier(.2,1.45,.4,1);
+  transition-delay:calc(var(--i) * 16ms);position:relative;z-index:1;
+}
+.planted .tree{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot))}
+.rf-plot{position:relative;height:74px;margin:18px 10px 30px}
+.rf-track{
+  position:absolute;left:0;right:0;top:24px;height:10px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(31,111,139,.12),rgba(217,154,43,.2),rgba(201,80,63,.15));
+}
+.rf-dot{
+  position:absolute;top:25px;width:9px;height:9px;border-radius:50%;background:var(--green);border:1.5px solid #fff;
+  box-shadow:0 1px 4px rgba(20,40,59,.2);opacity:0;transform:translate(-50%,0) scale(.2);
+  transition:opacity .4s ease, transform .5s cubic-bezier(.2,1.4,.4,1);transition-delay:calc(var(--i) * 20ms + .2s);
+}
+.planted .rf-dot{opacity:.92;transform:translate(-50%,var(--y)) scale(1)}
+.rf-line{position:absolute;top:6px;bottom:-18px;width:1.5px;border-left:1.5px dashed var(--gold);transform:translateX(-50%);opacity:0;transition:opacity .5s ease 1.2s}
+.rf-line.true{border-color:var(--red)}
+.planted .rf-line{opacity:1}
+.rf-line span{position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:750;font-family:var(--mono);color:var(--gold);background:rgba(255,253,248,.9);padding:1px 5px;border-radius:5px}
+.rf-line.true span{color:var(--red)}
+.rf-legend{display:flex;gap:16px;justify-content:center;font-size:11px;color:var(--muted);margin-top:-12px}
+.rf-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.section-subbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat-card{background:rgba(255,253,248,.85);border:1px solid var(--line-2);border-radius:13px;padding:10px 12px}
+.stat-card small{display:block;font-size:10.5px;color:var(--muted);font-weight:650;letter-spacing:.03em}
+.stat-card b{font-family:var(--mono);font-size:20px;letter-spacing:-.02em}
+.stat-card b.red{color:var(--red)}
+.stat-card b.green{color:var(--green)}
+.stat-card span{font-size:10.5px;color:var(--muted);margin-left:4px}
+
+/* ---------- GBDT / tree small bits ---------- */
+.xgb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.xgb-item{background:rgba(255,253,248,.9);border:1px solid var(--line-2);border-radius:11px;padding:8px 9px}
+.xgb-item b{display:block;font-size:11.5px;color:var(--ink)}
+.xgb-item span{font-size:10.5px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.quote{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.55;color:var(--ink);margin:0}
+.quote em{color:var(--accent);font-style:normal;font-weight:700}
+
+/* ---------- pca bars ---------- */
+.pca-compare{display:flex;flex-direction:column;gap:10px}
+.pc-row{display:grid;grid-template-columns:78px 1fr 48px;gap:10px;align-items:center;font-size:11.5px;color:var(--muted)}
+.pc-row b{font-family:var(--mono);color:var(--ink);text-align:right}
+.pc-row .bar{height:10px}
+.pc-row .bar i{width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.demo.in .pca-compare .pc-row .bar i{width:var(--w)}
+.demo.in .pca-compare .pc-row:last-child .bar i{transition-delay:.35s}
+
+/* ---------- final ---------- */
+.final{padding:70px 0 40px;scroll-margin-top:70px}
+.final-box{
+  position:relative;border-radius:28px;overflow:hidden;padding:38px 34px;color:#fff;
+  background:radial-gradient(700px 400px at 85% 10%, rgba(217,154,43,.28), transparent 60%), linear-gradient(135deg,#152b3f,#1f4258 60%,#17364a);
+  box-shadow:0 24px 50px rgba(20,40,59,.24);
+}
+.final-box .kicker{color:#e9c37a}
+.final-box .kicker .num{background:#e9c37a;color:#152b3f}
+.final-box h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em;margin:0 0 10px;line-height:1.2}
+.final-box h2 em{font-style:normal;color:#f0c97a}
+.final-box p.lead{color:rgba(255,255,255,.78);max-width:720px;margin:0 0 26px;font-size:15px}
+.split-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.split-card{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:17px;padding:17px 18px;backdrop-filter:blur(6px)}
+.split-card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.split-card .badge{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(240,201,122,.18);color:#f0c97a;font-weight:700}
+.split-card p{margin:0;font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.65}
+.split-card ul{margin:8px 0 0;padding-left:17px;font-size:12.5px;color:rgba(255,255,255,.78);line-height:1.7}
+.final-recipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.final-recipe span{font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+.final-recipe b{font-size:12.5px;color:#f0c97a;margin-right:4px}
+@media(max-width:720px){
+  .split-cards{grid-template-columns:1fr}
+  .final-box{padding:28px 20px}
+}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.nb-row .bar i,.nb-result .bar i{transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- footer ---------- */
+footer{padding:34px 0 46px;color:var(--muted);font-size:12px;text-align:center}
+footer a{color:var(--blue);border-bottom:1px solid rgba(31,111,139,.3)}
+footer .foot-note{max-width:760px;margin:8px auto 0;line-height:1.7}
+
+/* ---------- responsive grid ---------- */
+@media(max-width:1000px){
+  .demo-grid{grid-template-columns:1fr}
+  .notes{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .notes .note-card.insight{grid-column:1/-1}
+}
+@media(max-width:680px){
+  .notes{grid-template-columns:1fr}
+  .demo{padding:46px 0 18px}
+  .stage-card{padding:11px;border-radius:18px}
+  .canvas-wrap.ratio{aspect-ratio:4/3}
+  .section-subbar{grid-template-columns:1fr 1fr}
+  .nb-big{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hcard,.tree,.rf-dot{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="scroll-progress"><i id="scrollBar"></i></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">ML</span><span>10 大经典算法 · 动画笔记</span></a>
+  <nav class="nav" id="nav">
+    <a href="#intro">主线</a>
+    <a href="#linear">线性回归</a>
+    <a href="#logistic">逻辑回归</a>
+    <a href="#svm">SVM</a>
+    <a href="#knn">KNN</a>
+    <a href="#bayes">朴素贝叶斯</a>
+    <a href="#tree">决策树</a>
+    <a href="#forest">随机森林</a>
+    <a href="#gbdt">GBDT</a>
+    <a href="#kmeans">K-Means</a>
+    <a href="#pca">PCA</a>
+    <a href="#final">结论</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> 小红书视频笔记 · 阿栗学长 · 18:52</div>
+        <h1>大模型这么强，<br><em>机器算法</em>为何没被淘汰？</h1>
+        <p class="hero-lead">把 <b>10 大经典机器学习算法</b> 串成一条线：看着各玩各的，其实一个接一个，都在补前一个的短板。<br>往下滑，每个算法都能亲手转一转、点一点。</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#linear">开始探索 <span>↓</span></a>
+          <a class="btn-ghost" href="#final">直接看结论</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b>10</b><span>经典算法</span></div>
+          <div class="hstat"><b>18:52</b><span>原片时长 · 阿栗学长</span></div>
+          <div class="hstat"><b>1</b><span>条主线：数据的长相</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hcard hc1">
+          <span class="tag">01 线性回归</span>
+          <svg viewBox="0 0 220 140">
+            <line x1="16" y1="120" x2="206" y2="120" stroke="#c9c0af" stroke-width="1.5"/>
+            <line x1="16" y1="120" x2="16" y2="12" stroke="#c9c0af" stroke-width="1.5"/>
+            <line x1="22" y1="108" x2="200" y2="24" stroke="#1f6f8b" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#1f6f8b">
+              <circle cx="38" cy="98" r="4"/><circle cx="58" cy="92" r="4"/><circle cx="76" cy="82" r="4"/>
+              <circle cx="96" cy="72" r="4"/><circle cx="118" cy="56" r="4"/><circle cx="142" cy="52" r="4"/>
+              <circle cx="164" cy="38" r="4"/><circle cx="186" cy="30" r="4"/>
+            </g>
+            <circle cx="132" cy="47" r="6" fill="#d99a2b" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="hcard hc2">
+          <span class="tag">06–08 树家族</span>
+          <svg viewBox="0 0 200 140">
+            <rect x="78" y="10" width="44" height="20" rx="6" fill="#14283b"/>
+            <rect x="22" y="58" width="44" height="20" rx="6" fill="#1f6f8b"/>
+            <rect x="134" y="58" width="44" height="20" rx="6" fill="#c9503f"/>
+            <rect x="4" y="108" width="38" height="18" rx="6" fill="#d99a2b"/>
+            <rect x="46" y="108" width="38" height="18" rx="6" fill="#d99a2b"/>
+            <rect x="116" y="108" width="38" height="18" rx="6" fill="#d99a2b"/>
+            <rect x="158" y="108" width="38" height="18" rx="6" fill="#d99a2b"/>
+            <path d="M92 30 L92 44 M44 78 L44 94 M156 78 L156 94 M100 30 L44 58 M100 30 L156 58" stroke="#9aa4ac" stroke-width="1.5" fill="none"/>
+            <path d="M44 78 L23 108 M44 78 L65 108 M156 78 L135 108 M156 78 L177 108" stroke="#9aa4ac" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <div class="hcard hc3">
+          <span class="tag">09 K-Means</span>
+          <svg viewBox="0 0 220 140">
+            <circle cx="56" cy="88" r="34" fill="rgba(31,111,139,.10)"/>
+            <circle cx="160" cy="60" r="34" fill="rgba(201,80,63,.10)"/>
+            <circle cx="112" cy="26" r="26" fill="rgba(217,154,43,.12)"/>
+            <g fill="#1f6f8b">
+              <circle cx="42" cy="92" r="3.5"/><circle cx="58" cy="78" r="3.5"/><circle cx="66" cy="96" r="3.5"/><circle cx="48" cy="74" r="3.5"/><circle cx="72" cy="82" r="3.5"/>
+            </g>
+            <g fill="#c9503f">
+              <circle cx="148" cy="62" r="3.5"/><circle cx="166" cy="48" r="3.5"/><circle cx="172" cy="68" r="3.5"/><circle cx="158" cy="76" r="3.5"/>
+            </g>
+            <g fill="#d99a2b">
+              <circle cx="104" cy="24" r="3.5"/><circle cx="118" cy="18" r="3.5"/><circle cx="120" cy="34" r="3.5"/><circle cx="108" cy="38" r="3.5"/>
+            </g>
+            <path d="M56 88 l8-12 h10 l-8 12 z M160 60 l8-12 h10 l-8 12 z M112 26 l8-12 h10 l-8 12 z" fill="#14283b"/>
+            <line x1="56" y1="88" x2="56" y2="58" stroke="#14283b" stroke-width="2"/>
+            <line x1="160" y1="60" x2="160" y2="30" stroke="#14283b" stroke-width="2"/>
+            <line x1="112" y1="26" x2="112" y2="-4" stroke="#14283b" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTRO ================= -->
+  <section class="intro" id="intro">
+    <div class="wrap">
+      <div class="intro-box reveal">
+        <div class="intro-head">
+          <h2>一条主线：每个算法，都在补前一个的短板</h2>
+          <p>从「猜一个数」开始，一路走到「没有标准答案」</p>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-item"><small>ACT 01 · 猜数与划界</small><b>线性回归 → 逻辑回归</b><span>直线只能猜数；套上 Sigmoid，才能给出 0~1 的概率。</span></div>
+          <div class="pipe-item"><small>ACT 02 · 只看边界</small><b>SVM / KNN / 朴素贝叶斯</b><span>最大间隔 + 核技巧；近邻投票；高维下干脆扔掉距离，改看词频。</span></div>
+          <div class="pipe-item"><small>ACT 03 · 业务表格</small><b>决策树 → 随机森林 → GBDT</b><span>横竖切硬门槛；双随机降方差；残差接力啃偏差。</span></div>
+          <div class="pipe-item"><small>ACT 04 · 没有标签</small><b>K-Means / PCA</b><span>撒旗、归队、挪旗自动分群；转个坐标系把高维压扁。</span></div>
+          <div class="pipe-item hl"><small>ACT 05 · 最终答案</small><b>数据的长相</b><span>结构化表格 vs 图文音多模态，各管半壁江山。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01 LINEAR ================= -->
+  <section class="demo" id="linear" style="--accent:#1f6f8b;--accent-soft:#e4f0f3">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">01</span> 有监督 · 回归 <span class="pill">猜一个具体数字</span></div>
+        <h2>线性回归 <span class="en">Linear Regression</span></h2>
+        <p class="lead">30 套成交房铺在坐标系里，画一条最贴合的直线。让 <b>误差平方和最小</b> 的那条线，就是最小二乘解 —— 110㎡ 估出约 <b>336 万</b>。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>拖动滑块，和最小二乘比一比</div>
+            <span class="stage-chip">最小二乘法</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvLinear"></canvas></div>
+          <div class="controls">
+            <div class="ctrl-group"><label>斜率</label><input id="lrSlope" type="range" min="1" max="4.5" step="0.01" value="1.5"><output id="lrSlopeVal">1.50</output></div>
+            <div class="ctrl-group"><label>截距</label><input id="lrIntercept" type="range" min="0" max="120" step="0.5" value="60"><output id="lrInterceptVal">60</output></div>
+            <button class="btn primary" id="lrAuto">自动拟合</button>
+            <span class="metric">平方误差和 <b id="lrSse">—</b></span>
+            <span class="metric good">110㎡ 预测 <b id="lrPred">—</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>把每套房的「真实房价 − 直线猜的数」平方后相加，防止正负误差抵消；让这个总和最小的直线，就是最优解。</p></div>
+          <div class="note-card"><h4>关键数字</h4>
+            <div class="num-grid">
+              <div class="num-item"><b>30 套</b><span>50–140㎡ 的成交样本</span></div>
+              <div class="num-item"><b>336 万</b><span>110㎡ 的预测房价</span></div>
+              <div class="num-item"><b>ŷ = 2.853x + 21.96</b><span>视频中的拟合直线</span></div>
+              <div class="num-item"><b>≈ 2.8 万/㎡</b><span>每多一平米增加的房价</span></div>
+            </div>
+          </div>
+          <div class="note-card"><h4>局限</h4><p>把散点压成一根直尺；输入扩成面积、楼层、学区也只是「每项配权重再相加」。更致命的是：现实里很多决策是是非题，而且直线极怕极端值。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 LOGISTIC ================= -->
+  <section class="demo" id="logistic" style="--accent:#c9503f;--accent-soft:#f8e7e2">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">02</span> 有监督 · 分类 <span class="pill">是非题</span></div>
+        <h2>逻辑回归 <span class="en">Logistic Regression</span></h2>
+        <p class="lead">在线性输出外套一条 S 形的 <b>Sigmoid</b>，把任何数都压进 0~1 的概率。名字叫回归，干的其实是分类；再极端的富豪也拽不歪中间的分界线。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>一个极端值，如何把直线门槛拉歪？</div>
+            <span class="stage-chip">Sigmoid: σ(z)=1/(1+e⁻ᶻ)</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvLogistic"></canvas></div>
+          <div class="controls">
+            <button class="btn primary" id="logiToggle">加入月入 60 万的富豪</button>
+            <span class="metric">线性门槛 <b id="logiThreshold">4.50 万</b></span>
+            <span class="metric good">逻辑回归门槛 <b id="logiLogiThreshold">— 万</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>直线一延伸会冲出 0~1，而且被右端一个 60 万的极端值往下拽平，门槛从 4.5 万被拉歪到 6.31 万。Sigmoid 把极端值压到贴平的右上角，概率接近 100%，中间的分界线再也不会被拽歪。</p></div>
+          <div class="note-card"><h4>怎么读图</h4><p>左边是月收入（万）与批/不批；待右下的 S 曲线走，概率 &gt; 0.5 就批，&lt; 0.5 就拒。<b>50% 概率的分界线 = 线性输出为 0 的那条线</b>。</p></div>
+          <div class="note-card"><h4>局限</h4><p>它给全场每个点都算概率，远处早稳过或稳拒的样本也会参与拉扯 → 引出只看边界附近的支持向量机。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 SVM ================= -->
+  <section class="demo" id="svm" style="--accent:#7c5cbf;--accent-soft:#eee8f8">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">03</span> 有监督 · 分类 <span class="pill">最大间隔</span></div>
+        <h2>支持向量机 <span class="en">Support Vector Machine</span></h2>
+        <p class="lead">在两群点正中撑开一条尽可能宽的无人「安全街道」。决定街道位置的，偏偏不是平均值，而是紧贴路沿的 <b>寥寥几颗边缘点</b> —— 支持向量。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>街道越宽，新数据晃一晃也越不容易越界</div>
+            <span class="stage-chip" id="svmModeChip">线性可分 · 最大间隔</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvSvm"></canvas></div>
+          <div class="controls">
+            <button class="btn primary" id="svmToggle">换成同心圆（核技巧升维）</button>
+            <button class="btn" id="svmHide">隐藏非支持向量</button>
+            <span class="metric">支持向量 <b id="svmCount">— 个</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>把远离街道的点全删掉，分界线一毫米都不会挪。撑起整条边界的这几颗点，就叫「支持向量」。</p></div>
+          <div class="note-card"><h4>核技巧</h4><p>直线切不开「蓝点缩在靶心、红点围成一圈」时，就按离圆心的距离 <code>z = r²</code> 把平面弹起来，一刀水平切开；拍回二维，恰好是一个圆。高维内积由核函数一步算出，不用真去高维算坐标。</p></div>
+          <div class="note-card"><h4>软间隔</h4><p>现实数据难免混进噪点，工程上允许极少数点踩进街道，不至于为个例扯歪整条路。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 KNN ================= -->
+  <section class="demo" id="knn" style="--accent:#2f8a6b;--accent-soft:#e4f2ec">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">04</span> 有监督 · 分类/回归 <span class="pill">不训练，直接存</span></div>
+        <h2>K 近邻 <span class="en">K-Nearest Neighbors</span></h2>
+        <p class="lead">把鼠标移到图上：找出离它最近的 K 个老邻居，<b>少数服从多数</b>。可一进高维，最远的几乎和最近的一样近 —— 距离本身失灵了。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>移动鼠标 / 手指，投放一个新客户</div>
+            <span class="stage-chip" id="knnVote">K=5 · 投票中…</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvKnn"></canvas></div>
+          <div class="controls">
+            <div class="ctrl-group"><label>邻居数 K</label><input id="knnK" type="range" min="1" max="25" step="2" value="5"><output id="knnKVal">5</output></div>
+            <button class="btn" id="knnTrap">K=1 噪点陷阱</button>
+            <button class="btn" id="knnReset">回到中间</button>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>它不假设边界是直是弯，数据扭成双月牙也能顺着贴过去。但 K 太小会被一颗噪点带进沟里，K 太大又把远房亲戚拉来投票。</p></div>
+          <div class="note-card"><h4>维度灾难</h4>
+            <div class="grow-bars" style="margin-top:4px">
+              <div class="grow-row"><span>2 维</span><div class="bar"><i style="--w:100%;background:var(--green)"></i></div><b>67.8×</b></div>
+              <div class="grow-row"><span>10 维</span><div class="bar"><i style="--w:38%;background:var(--green)"></i></div><b>3.43×</b></div>
+              <div class="grow-row"><span>100 维</span><div class="bar"><i style="--w:20%;background:var(--green)"></i></div><b>1.41×</b></div>
+              <div class="grow-row"><span>1000 维</span><div class="bar"><i style="--w:11%;background:var(--red)"></i></div><b>1.11×</b></div>
+            </div>
+            <p class="mini-note">500 个随机点中，最远平均距离 ÷ 最近平均距离。1000 维只剩 <b>1.11 倍</b>，只多出 11%。</p>
+          </div>
+          <div class="note-card"><h4>代价</h4><p>训练省了，计算全拖到预测时：每来一个新用户，都要跟库里上百万条记录挨个量距离。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 BAYES ================= -->
+  <section class="demo" id="bayes" style="--accent:#d99a2b;--accent-soft:#fbf0d9">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">05</span> 有监督 · 分类 <span class="pill">词频概率</span></div>
+        <h2>朴素贝叶斯 <span class="en">Naive Bayes</span></h2>
+        <p class="lead">几千维里几何距离走不通，干脆扔掉距离，改看信里蹦出了哪些词。先看历史底数，再拿「中奖」「汇款」两条线索把天平推向一边。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>点击邮件里的词，看后验概率怎么变</div>
+            <span class="stage-chip">P(垃圾 | 词) ∝ P(先验) × ∏ P(词 | 类别)</span>
+          </div>
+          <div class="canvas-wrap" style="padding:14px">
+            <div class="bayes-stage">
+              <div class="email-box">
+                <div class="email-meta"><span>发件人：<b>中奖中心</b></span><span>主题：<b>恭喜中奖，请尽快汇款</b></span></div>
+                <div class="email-body">恭喜您！<button class="word-chip active" data-word="win">中奖</button> 请尽快 <button class="word-chip active" data-word="pay">汇款</button> …</div>
+                <div class="email-tip">👆 点击词语 = 假设这封信里是否出现该词</div>
+              </div>
+              <div class="nb-grid">
+                <div class="nb-side">
+                  <div class="nb-row">
+                    <div class="nb-row-head"><span>垃圾邮件得分</span><b id="nbSpamScore">0.06</b></div>
+                    <div class="bar"><i id="nbSpamBar" class="spam" style="width:100%"></i></div>
+                    <code id="nbFormulaSpam">0.2 × 0.6 × 0.5</code>
+                  </div>
+                  <div class="nb-row">
+                    <div class="nb-row-head"><span>正常邮件得分</span><b id="nbHamScore">0.00016</b></div>
+                    <div class="bar"><i id="nbHamBar" class="ham" style="width:0.3%"></i></div>
+                    <code id="nbFormulaHam">0.8 × 0.01 × 0.02</code>
+                  </div>
+                </div>
+                <div class="nb-result">
+                  <div class="nb-result-label">后验概率：是垃圾邮件</div>
+                  <div class="nb-big" id="nbPosterior">99.7<small>%</small></div>
+                  <div class="bar big"><i id="nbPostBar" class="red" style="width:99.7%"></i></div>
+                  <p class="micro" id="nbPriorNote">垃圾 20% · 垃圾侧得分压过正常侧 375 倍</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <span class="metric">先验 <b>20%</b> 垃圾</span>
+            <span class="metric">中奖：垃圾 60% / 正常 1%</span>
+            <span class="metric">汇款：垃圾 50% / 正常 2%</span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>「朴素」就是明知天真：硬把每个词当成互不相干的独立事件，把单项概率直接连乘。算出来的绝对概率会偏夸张，但分类只比哪边得分更高，照样很准。</p></div>
+          <div class="note-card"><h4>为什么扔距离</h4><p>垃圾邮件词表有几千个常见词，各占一维；几千维空间里点与点几乎拉不开差距 → KNN 的距离失效。</p></div>
+          <div class="note-card"><h4>局限</h4><p>一回到银行授信、商品定价这类业务表格就吃瘪：月收入低但有足额抵押照样给高额度；月收入高但逾期 3 次必须拒。条件彼此牵制，独立连乘抓不住这种组合关系。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 DECISION TREE ================= -->
+  <section class="demo" id="tree" style="--accent:#1f6f8b;--accent-soft:#e4f0f3">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">06</span> 有监督 · 分类/回归 <span class="pill">树家族</span></div>
+        <h2>决策树 <span class="en">Decision Tree</span></h2>
+        <p class="lead">像人类风控专家审表一样逐级分叉：先看月收入够不够，再看负债率。每条判断路径都能原样念给人听；但若放任它一直切，就会 <b>过拟合</b>。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>一步一步看它如何把表格切成规整方格</div>
+            <span class="stage-chip" id="dtStepLabel">第 0 步 · 根节点</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvTree"></canvas></div>
+          <div class="controls">
+            <button class="btn primary" id="dtNext">切下一刀 →</button>
+            <button class="btn" id="dtReplay">重播</button>
+            <span class="metric" style="white-space:normal;line-height:1.5">规则：<b id="dtPath">全部样本 → 组内额度最接近的一刀</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>不像直线那样斜着滑，而是像切豆腐一样沿坐标轴横平竖直切格子；每条判断路径都能念给人听，天生的可解释性。</p></div>
+          <div class="note-card"><h4>过拟合实测</h4>
+            <div class="grow-bars" style="margin-top:4px">
+              <div class="grow-row"><span>训练误差</span><div class="bar"><i style="--w:1.5%;background:var(--blue)"></i></div><b>0.02</b></div>
+              <div class="grow-row"><span>测试误差</span><div class="bar"><i style="--w:100%;background:var(--red)"></i></div><b>2.79</b></div>
+            </div>
+            <p class="mini-note">一棵放开切到 <b>12 层</b>的深树：训练误差几乎为 0，一换新客户测试误差暴涨到 <b>2.79 万</b>；改掉几条记录，顶上第一刀都可能全变。</p>
+          </div>
+          <div class="note-card"><h4>天然抗噪声列</h4><p>表里夹着「星期几注册」这类废列，怎么切两边都是一锅粥，关键几刀轮不到它 —— 比把所有列混在一起算的神经网络更抗无关噪声。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 RANDOM FOREST ================= -->
+  <section class="demo" id="forest" style="--accent:#2f8a6b;--accent-soft:#e4f2ec">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">07</span> 有监督 · 集成学习 <span class="pill">并行投票</span></div>
+        <h2>随机森林 <span class="en">Random Forest</span></h2>
+        <p class="lead">单棵树一碰噪点就摇摆。让几十上百棵树并行投票 —— 但必须靠 <b>两道随机</b> 把每棵树逼得各不相同，否则种一万棵也只是一模一样的克隆。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>种一片「和而不同」的森林</div>
+            <button class="btn" id="rfReplay">重新种一片</button>
+          </div>
+          <div class="rf-stage" id="rfStage">
+            <div class="rf-badges"><span>① 随机抽样本（有放回）</span><span>② 随机抽特征（每次只看一小撮列）</span></div>
+            <div class="forest" id="forestStage"></div>
+            <div class="rf-plot">
+              <div class="rf-track"></div>
+              <div class="rf-line avg" style="left:40.17%"><span>森林平均 23.41</span></div>
+              <div class="rf-line true" style="left:89.33%"><span>真实 26.36</span></div>
+              <div id="rfDots" style="position:absolute;inset:0"></div>
+            </div>
+            <div class="rf-legend"><span><i style="background:var(--green)"></i>50 棵树的预测</span><span><i style="background:var(--gold)"></i>平均预测</span><span><i style="background:var(--red)"></i>真实额度</span></div>
+          </div>
+          <div class="section-subbar">
+            <div class="stat-card"><small>测试误差：单棵深树 → 森林 50 棵</small><b>2.79 → 2.24 <span>万</span></b></div>
+            <div class="stat-card"><small>对优质客户的系统偏差</small><b class="red">−1.38 <span>万（平均少估）</span></b></div>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>随机抽样本（有重复也有漏网）让奇葩噪点带偏不了全局；随机抽特征逼大家不能老盯着「月收入」这张王牌。每棵树的左偏右偏在并行平均里互相抵消。</p></div>
+          <div class="note-card"><h4>误差对比</h4>
+            <div class="grow-bars">
+              <div class="grow-row"><span>单棵深树</span><div class="bar"><i style="--w:100%;background:var(--red)"></i></div><b>2.79</b></div>
+              <div class="grow-row"><span>森林 50 棵</span><div class="bar"><i style="--w:80.3%;background:var(--green)"></i></div><b>2.24</b></div>
+            </div>
+            <p class="mini-note">测试误差直接砍掉近两成。</p>
+          </div>
+          <div class="note-card"><h4>它解决不了什么</h4><p>所有树都是并行各考各的卷子，张三树不管李四树错在哪。碰上「高收入 + 低负债」这类优质客户，每棵树都不约而同少估一截 —— 并行平均对「大家往同一边偏」的系统偏差束手无策 → 引出梯度提升树。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 08 GBDT ================= -->
+  <section class="demo" id="gbdt" style="--accent:#c9503f;--accent-soft:#f8e7e2">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">08</span> 有监督 · 集成学习 <span class="pill">串行接力</span></div>
+        <h2>梯度提升树 <span class="en">GBDT / XGBoost</span></h2>
+        <p class="lead">把并行投票彻底倒过来：一排小而浅的树 <b>串行接力</b>，每一棒专门啃上一棒留下的「错题本」。几十棵树累加，把预测一路逼近真实额度。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>一位真实额度 26.36 万的客户，40 棵树如何逼近他</div>
+            <button class="btn" id="gbReplay">重新接力</button>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvGbdt"></canvas></div>
+          <div class="controls">
+            <span class="metric">当前预测 <b id="gbPred">18.27 万</b></span>
+            <span class="metric good">学习率 <b>0.15</b></span>
+            <span class="metric warn">还差 <b id="gbResidual">8.09 万</b></span>
+            <span class="metric">第 <b id="gbRound">0</b> / 40 棵</span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>开局先把全表均值 18.3 万当粗猜；每棵浅树只考题「还差的残差」，再乘学习率 0.15 小步前进：18.3 → 19.2 → 19.8 → … → 26.36。</p></div>
+          <div class="note-card"><h4>误差三连降</h4>
+            <div class="grow-bars">
+              <div class="grow-row"><span>深树</span><div class="bar"><i style="--w:100%;background:var(--red)"></i></div><b>2.79</b></div>
+              <div class="grow-row"><span>随机森林</span><div class="bar"><i style="--w:80.3%;background:var(--gold)"></i></div><b>2.24</b></div>
+              <div class="grow-row"><span>GBDT 40 棵</span><div class="bar"><i style="--w:66.3%;background:var(--green)"></i></div><b>1.85</b></div>
+            </div>
+            <p class="mini-note">同一张模拟信贷表，40 棵 × 3 层深的梯度提升树把测试误差压到 <b>1.85 万</b>。</p>
+          </div>
+          <div class="note-card"><h4>XGBoost 补的三块短板</h4>
+            <div class="xgb-grid" style="margin-top:6px">
+              <div class="xgb-item"><b>正则化</b><span>分叉太细就扣分刹车</span></div>
+              <div class="xgb-item"><b>缺失值</b><span>自己学空格往哪边走</span></div>
+              <div class="xgb-item"><b>并行提速</b><span>按列拆开找切点</span></div>
+            </div>
+            <p class="mini-note">2015 年 Kaggle 29 个夺冠方案里 17 个用了 XGBoost；2022 年 NeurIPS 用 45 个真实表格数据集横评，梯度提升树仍稳赢多层神经网络与表格 Transformer。</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 09 KMEANS ================= -->
+  <section class="demo" id="kmeans" style="--accent:#d99a2b;--accent-soft:#fbf0d9">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">09</span> 无监督 · 聚类 <span class="pill">没有标准答案</span></div>
+        <h2>K-Means 聚类 <span class="en">K-Means Clustering</span></h2>
+        <p class="lead">没有标准答案的裸数据里，顺着远近亲疏自动分群：撒下 K 面旗帜，重复 <b>归队 → 挪旗</b> 两步循环，直到旗帜纹丝不动。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>90 位客户，K=3：点「下一步」看旗帜怎么挪</div>
+            <span class="stage-chip" id="kmStage">开局 · 3 面旗随便撒</span>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvKmeans"></canvas></div>
+          <div class="controls">
+            <button class="btn primary" id="kmNext">下一步 →</button>
+            <button class="btn" id="kmAuto">自动播放</button>
+            <button class="btn" id="kmReset">重置</button>
+            <span class="metric">总距离平方 <b id="kmSse">788</b></span>
+            <span class="metric good">降幅 <b id="kmDrop">0%</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>每挪一轮，所有点到自家旗帜的总距离平方都在下降。短短两三轮，三个天然群落的旗帜就稳稳停到了各自正中央。</p></div>
+          <div class="note-card"><h4>关键数字</h4>
+            <div class="num-grid">
+              <div class="num-item"><b>90 位</b><span>客户点，K = 3</span></div>
+              <div class="num-item"><b>788 → 62</b><span>总距离平方，降 92.1%</span></div>
+              <div class="num-item"><b>2 步</b><span>归队 ① → 挪旗 ② 循环</span></div>
+              <div class="num-item"><b>K=？</b><span>必须提前拍板分几群</span></div>
+            </div>
+          </div>
+          <div class="note-card"><h4>局限</h4><p>靠几何距离按圆圈范围圈人，碰上弯月牙或同心圆就会劈歪；面对几百列的用户宽表，人眼根本看不出该分几群，还会引爆维度灾难 → 引出 PCA。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10 PCA ================= -->
+  <section class="demo" id="pca" style="--accent:#7c5cbf;--accent-soft:#eee8f8">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker"><span class="num">10</span> 无监督 · 降维 <span class="pill">旋转坐标系</span></div>
+        <h2>主成分分析 <span class="en">Principal Component Analysis</span></h2>
+        <p class="lead">不在原表格上粗暴删列，而是 <b>旋转坐标系</b>，换个信息最足的角度给数据拍张照。二维压成一维，还稳稳保留九成五以上的原始起伏。</p>
+      </div>
+      <div class="demo-grid">
+        <div class="stage-card reveal">
+          <div class="stage-top">
+            <div class="stage-title"><i></i>看坐标轴顺着点云斜转过去</div>
+            <button class="btn" id="pcaSpin">再转一次</button>
+          </div>
+          <div class="canvas-wrap ratio"><canvas id="cvPca"></canvas></div>
+          <div class="controls">
+            <span class="metric">直接砍纵轴 <b style="color:var(--red)">留 58.5%</b></span>
+            <span class="metric good">PCA 后 <b>留 95.7%</b></span>
+            <span class="metric">300 列表 → 前 12 根主轴 <b>95.9%</b></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <div class="note-card insight"><h4>核心洞察</h4><p>第一根新轴死死对准点云拉得最开的方向（方差最大），叫第一主成分；第二根轴垂直于它。扔掉窄轴、把所有点投影到第一主轴，竟还留住 95.7% 的起伏。</p></div>
+          <div class="note-card"><h4>对比</h4>
+            <div class="pca-compare" id="pcaCompare">
+              <div class="pc-row"><span>直接砍纵轴</span><div class="bar"><i style="--w:58.5%;background:var(--red)"></i></div><b>58.5%</b></div>
+              <div class="pc-row"><span>PCA 第一主轴</span><div class="bar"><i style="--w:95.7%;background:var(--gold)"></i></div><b>95.7%</b></div>
+            </div>
+            <p class="mini-note">放到几百列宽表里，挑出十几根主轴就能去冗余、降噪，还能压到二维画出来看。</p>
+          </div>
+          <div class="note-card"><h4>别把降维当万能压缩</h4><p>PCA 同样看不见标准答案标签，眼里只认「哪铺得最开」。万一区分客户好坏的关键线索，恰恰藏在 <b>起伏很小的那根窄轴</b>上，盲目拍扁反而会把最值钱的信号扔掉。</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section class="final" id="final">
+    <div class="wrap">
+      <div class="final-box reveal">
+        <div class="kicker"><span class="num">✓</span> 片尾答案</div>
+        <h2>根子不在算法新旧，<br>而在<em>「数据的长相」</em>。</h2>
+        <p class="lead">大模型与神经网络红透半边天的今天，经典机器学习之所以依然退不了场：两类数据，各管半壁江山。</p>
+        <div class="split-cards">
+          <div class="split-card">
+            <h3>非结构化数据 <span class="badge">神经网络绝对主场</span></h3>
+            <p>照片、语音、长文章是原始信号：单个像素或单个字本身没有业务含义。</p>
+            <ul>
+              <li>必须靠深度神经网络叠几十上百层</li>
+              <li>从底层信号层层组合，自己抽特征</li>
+              <li>图文音多模态世界，当之无愧</li>
+            </ul>
+          </div>
+          <div class="split-card">
+            <h3>结构化表格 <span class="badge">经典机器学习主力</span></h3>
+            <p>银行风控、电商销量：每一列本来就是含义独立的现成指标，还常夹着空格、废列和一刀切硬门槛。</p>
+            <ul>
+              <li>树模型顺着单列横竖卡硬门槛，自动跳过废列</li>
+              <li>中小样本就稳出效果，算力花销极低</li>
+              <li>哪一列起多大作用，比深度黑箱更容易追溯审计</li>
+            </ul>
+          </div>
+        </div>
+        <div class="final-recipe">
+          <b>真实业务表里的配方：</b>
+          <span>梯度提升树打头阵</span><span>＋ 逻辑回归</span><span>＋ 聚类</span><span>＋ 降维</span>
+          <span style="background:rgba(240,201,122,.16);border-color:rgba(240,201,122,.3);color:#f0c97a">最稳 · 最快 · 最具性价比</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>内容整理自小红书视频《大模型这么强，机器算法为何没被淘汰？》· 作者：阿栗学长 · 18:52</div>
+    <div class="foot-note">页面中的示例数据为脚本按视频口径复现（K-Means 90 点、PCA 相关点云、决策树划分等），动画用于讲解概念，非真实业务数据。<br>
+      完整文字版：<a href="./十大经典机器学习算法-算法总结.md">十大经典机器学习算法-算法总结.md</a> · 原始字幕：<a href="./大模型这么强-字幕原文.srt">大模型这么强-字幕原文.srt</a> · 原视频：<a href="https://www.xiaohongshu.com/discovery/item/6b1f5f10000000000401aae8" target="_blank" rel="noopener">小红书 · 阿栗学长</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeBack = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+const INK = '#14283b', INK2 = '#334b5e', MUTED = '#687786', LINE = '#d6cebd';
+const BLUE = '#1f6f8b', RED = '#c9503f', GOLD = '#d99a2b', GREEN = '#2f8a6b', VIOLET = '#7c5cbf';
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(rng) { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+
+/* ---------- canvas manager ---------- */
+const stages = [];
+function setupCanvas(id, draw, aspect = 1) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return null;
+  const wrap = canvas.parentElement;
+  const ctx = canvas.getContext('2d');
+  const st = { canvas, ctx, wrap, draw, W: 0, H: 0, S: 1, visible: true, raf: 0, alive: false };
+  const resize = () => {
+    const r = wrap.getBoundingClientRect();
+    if (r.width < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    st.W = r.width; st.H = r.height; st.S = st.W / 600;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!st.alive) drawOnce(st);
+  };
+  new ResizeObserver(resize).observe(wrap);
+  resize();
+  const io = new IntersectionObserver(es => {
+    for (const e of es) {
+      st.visible = e.isIntersecting;
+      if (st.visible) { resize(); if (!st.alive) { st.alive = true; startStage(st); } }
+      else if (st.alive) { st.alive = false; cancelAnimationFrame(st.raf); }
+    }
+  }, { threshold: 0.08 });
+  io.observe(wrap);
+  stages.push(st);
+  return st;
+}
+function drawOnce(st) { st.ctx.clearRect(0, 0, st.W, st.H); st.draw(st, 0, 0, true); }
+function startStage(st) {
+  let last = performance.now(), t0 = performance.now();
+  const loop = now => {
+    if (!st.alive) return;
+    const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+    st.ctx.clearRect(0, 0, st.W, st.H);
+    st.draw(st, t, dt, false);
+    st.raf = requestAnimationFrame(loop);
+  };
+  st.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- drawing helpers ---------- */
+function rr(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function text(ctx, str, x, y, o = {}) {
+  ctx.save();
+  ctx.font = `${o.weight || 600} ${o.size || 12}px ${o.mono ? '"SF Mono",Menlo,monospace' : '-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif'}`;
+  ctx.fillStyle = o.color || INK;
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.baseline || 'alphabetic';
+  if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+  ctx.fillText(str, x, y); ctx.restore();
+}
+function badge(ctx, str, x, y, o = {}) {
+  const size = (o.size || 11) * 1.0;
+  ctx.save();
+  ctx.font = `700 ${size}px ${o.mono ? '"SF Mono",Menlo,monospace' : '-apple-system,"PingFang SC",sans-serif'}`;
+  const w = ctx.measureText(str).width + 16, h = size + 11;
+  rr(ctx, x, y, w, h, 999); ctx.fillStyle = o.bg || 'rgba(20,40,59,.86)'; ctx.fill();
+  ctx.fillStyle = o.color || '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(str, x + 8, y + h / 2 + .5); ctx.restore();
+  return w;
+}
+function dot(ctx, x, y, r, fill, stroke, sw = 1.5) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 1.8, head = 7) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(a - .42), y2 - head * Math.sin(a - .42));
+  ctx.lineTo(x2 - head * Math.cos(a + .42), y2 - head * Math.sin(a + .42));
+  ctx.closePath(); ctx.fill();
+}
+function dashLine(ctx, x1, y1, x2, y2, color, lw = 1.4, dash = [5, 5], phase = 0) {
+  ctx.save(); ctx.setLineDash(dash); ctx.lineDashOffset = -phase; ctx.strokeStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+
+/* =========================================================
+   01  LINEAR REGRESSION
+========================================================= */
+(() => {
+  const rng = mulberry32(7);
+  const data = [];
+  for (let x = 50; x <= 140; x += 90 / 29) {
+    const y = 2.853 * x + 21.96 + gauss(rng) * 17;
+    data.push({ x: x + (rng() - .5) * 1.2, y: clamp(y, 138, 428) });
+  }
+  data.push({ x: 110, y: null });
+  const N = data.length;
+  const SX = data.reduce((s, d) => s + d.x, 0), SY = data.reduce((s, d) => s + d.y, 0);
+  const SXX = data.reduce((s, d) => s + d.x * d.x, 0), SXY = data.reduce((s, d) => s + d.x * d.y, 0);
+  const slope = (N * SXY - SX * SY) / (N * SXX - SX * SX);
+  const intercept = (SY - slope * SX) / N;
+  const lineY = (x, a, b) => a * x + b;
+
+  const elSlope = $('#lrSlope'), elInt = $('#lrIntercept'), outSlope = $('#lrSlopeVal'), outInt = $('#lrInterceptVal');
+  let state = { a: 1.5, b: 60, target: null, idleT: 0 };
+
+  function sse(a, b) { let s = 0; for (const d of data) if (d.y != null) s += (d.y - lineY(d.x, a, b)) ** 2; return s; }
+  function updateReadouts() {
+    const s = sse(state.a, state.b);
+    $('#lrSse').textContent = s > 9999 ? (s / 1e4).toFixed(2) + ' 亿' : Math.round(s).toLocaleString();
+    $('#lrPred').textContent = Math.round(lineY(110, state.a, state.b)) + ' 万';
+    outSlope.textContent = state.a.toFixed(2); outInt.textContent = Math.round(state.b);
+  }
+  elSlope.addEventListener('input', () => { state.target = null; state.a = +elSlope.value; updateReadouts(); });
+  elInt.addEventListener('input', () => { state.target = null; state.b = +elInt.value; updateReadouts(); });
+  $('#lrAuto').addEventListener('click', () => {
+    state.target = { a: 2.853, b: 21.96, t: 0 };
+  });
+  updateReadouts();
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    const PL = 62 * S, PR = 28 * S, PT = 30 * S, PB = 46 * S;
+    const xmin = 40, xmax = 150, ymin = 80, ymax = 460;
+    const X = x => PL + (x - xmin) / (xmax - xmin) * (W - PL - PR);
+    const Y = y => H - PB - (y - ymin) / (ymax - ymin) * (H - PT - PB);
+    const invX = px => xmin + (px - PL) / (W - PL - PR) * (xmax - xmin);
+
+    if (state.target) {
+      state.target.t = Math.min(1, state.target.t + dt / 0.9);
+      const e = easeInOut(state.target.t);
+      state.a = lerp(state.a, state.target.a, e * .35 + .04);
+      state.b = lerp(state.b, state.target.b, e * .35 + .04);
+      if (state.target.t >= 1) {
+        state.a = state.target.a; state.b = state.target.b; state.target = null;
+        elSlope.value = state.a.toFixed(2); elInt.value = state.b.toFixed(1);
+      } else {
+        elSlope.value = state.a.toFixed(2); elInt.value = state.b.toFixed(1);
+      }
+      updateReadouts();
+    }
+
+    // grid
+    ctx.strokeStyle = 'rgba(20,40,59,.06)'; ctx.lineWidth = 1;
+    for (let x = 50; x <= 150; x += 20) { ctx.beginPath(); ctx.moveTo(X(x), Y(ymin)); ctx.lineTo(X(x), Y(ymax)); ctx.stroke(); }
+    for (let y = 100; y <= 450; y += 100) { ctx.beginPath(); ctx.moveTo(X(xmin), Y(y)); ctx.lineTo(X(xmax), Y(y)); ctx.stroke(); }
+    // axes
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(PL, Y(ymin)); ctx.lineTo(W - PR, Y(ymin)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PL, Y(ymin)); ctx.lineTo(PL, PT); ctx.stroke();
+    for (let x = 50; x <= 150; x += 20) text(ctx, x + '', X(x), Y(ymin) + 18 * S, { size: 11 * S, color: MUTED, align: 'center', mono: true });
+    for (let y = 100; y <= 400; y += 100) text(ctx, y + '', PL - 8 * S, Y(y) + 4 * S, { size: 11 * S, color: MUTED, align: 'right', mono: true });
+    text(ctx, '面积（㎡）', X((xmin + xmax) / 2), H - 10 * S, { size: 11.5 * S, color: MUTED, align: 'center' });
+    ctx.save(); ctx.translate(16 * S, Y((ymin + ymax) / 2)); ctx.rotate(-Math.PI / 2);
+    text(ctx, '房价（万元）', 0, 0, { size: 11.5 * S, color: MUTED, align: 'center' }); ctx.restore();
+
+    const a = state.a, b = state.b;
+    const f = x => lineY(x, a, b);
+
+    // residuals (staggered draw)
+    for (let i = 0; i < data.length; i++) {
+      const d = data[i]; if (d.y == null) continue;
+      const t = clamp((time - i * 0.018) / 0.4, 0, 1);
+      if (t <= 0) continue;
+      const ex = X(d.x), fy = Y(f(d.x)), py = Y(d.y);
+      ctx.save(); ctx.globalAlpha = .55 * t;
+      ctx.strokeStyle = f(d.x) > d.y ? 'rgba(201,80,63,.7)' : 'rgba(31,111,139,.6)';
+      ctx.lineWidth = 1.3 * S;
+      ctx.beginPath(); ctx.moveTo(ex, py); ctx.lineTo(ex, lerp(py, fy, t)); ctx.stroke(); ctx.restore();
+      // little square = error squared, emerges after dots settle
+      const sqT = clamp((time - 0.6 - i * 0.03) / 0.5, 0, 1);
+      if (sqT > 0) {
+        const side = clamp(Math.abs(py - fy) * .32, 0, 26 * S) * easeOut(sqT);
+        ctx.save(); ctx.globalAlpha = .12 + .12 * sqT;
+        ctx.strokeStyle = f(d.x) > d.y ? RED : BLUE; ctx.lineWidth = 1;
+        ctx.strokeRect(X(d.x), Y(d.y) - side / 2, side, side); ctx.restore();
+      }
+    }
+
+    // line
+    const y1 = clamp(f(xmin), ymin - 60, ymax + 60), y2 = clamp(f(xmax), ymin - 60, ymax + 60);
+    ctx.save();
+    ctx.strokeStyle = BLUE; ctx.lineWidth = 3.2 * S; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(31,111,139,.25)'; ctx.shadowBlur = 10 * S; ctx.shadowOffsetY = 3 * S;
+    const lineT = easeOut(clamp(time / 0.7, 0, 1));
+    ctx.beginPath(); ctx.moveTo(X(xmin), Y(y1)); ctx.lineTo(lerp(X(xmin), X(xmax), lineT), lerp(Y(y1), Y(y2), lineT)); ctx.stroke();
+    ctx.restore();
+
+    // data dots
+    for (let i = 0; i < data.length; i++) {
+      const d = data[i]; if (d.y == null) continue;
+      const t = easeBack(clamp((time - i * 0.015) / 0.35, 0, 1));
+      if (t <= 0) continue;
+      dot(ctx, X(d.x), Y(d.y), 5.2 * S * t, BLUE, '#fff', 1.6 * S);
+    }
+
+    // unknown point 110
+    const qx = X(110), qy = Y(f(110));
+    const qT = easeOut(clamp((time - 0.5) / 0.5, 0, 1));
+    if (qT > 0) {
+      ctx.save(); ctx.globalAlpha = qT;
+      dashLine(ctx, qx, Y(ymin), qx, qy, '#b9b09e', 1.4 * S, [4, 4], time * 14);
+      ctx.restore();
+      dot(ctx, qx, qy, 8 * S * qT, GOLD, '#fff', 2.4 * S);
+      ctx.save(); ctx.globalAlpha = qT;
+      const label = Math.round(f(110)) + ' 万';
+      const lw = 62 * S;
+      rr(ctx, qx - lw / 2, qy - 34 * S, lw, 22 * S, 8 * S); ctx.fillStyle = INK; ctx.fill();
+      text(ctx, label, qx, qy - 22.5 * S, { size: 11.5 * S, color: '#fff', align: 'center', baseline: 'middle', mono: true, weight: 700 });
+      ctx.restore();
+    }
+
+    // legend / hint corner
+    const done = clamp((time - 1.1) / 0.5, 0, 1);
+    if (done > 0) {
+      ctx.save(); ctx.globalAlpha = done;
+      text(ctx, '■ 残差（真实 − 直线）', W - PR - 190 * S, PT + 8 * S, { size: 11 * S, color: MUTED, align: 'left' });
+      ctx.fillStyle = BLUE; ctx.fillRect(W - PR - 202 * S, PT + 2 * S, 8 * S, 8 * S);
+      ctx.restore();
+    }
+  }
+  setupCanvas('cvLinear', draw);
+})();
+
+/* =========================================================
+   02  LOGISTIC REGRESSION
+========================================================= */
+(() => {
+  const base = [[1, 0], [2, 0], [3, 0], [6, 1], [7, 1], [8, 1]];
+  const pts = base.map(([x, y]) => ({ x, y, outlier: false }));
+  const fit = arr => {
+    const n = arr.length, mx = arr.reduce((s, d) => s + d.x, 0) / n, my = arr.reduce((s, d) => s + d.y, 0) / n;
+    let num = 0, den = 0; for (const d of arr) { num += (d.x - mx) * (d.y - my); den += (d.x - mx) ** 2; }
+    const a = num / den, b = my - a * mx; return { a, b, thr: (0.5 - b) / a };
+  };
+  const fitBase = fit(pts);
+  const fitOut = fit([...pts, { x: 60, y: 1 }]);
+  const fitLogi = arr => {
+    let w = 1.0, b = -5.0;
+    for (let it = 0; it < 12000; it++) {
+      let gw = 0, gb = 0;
+      for (const d of arr) { const p = 1 / (1 + Math.exp(-(w * d.x + b))); gw += (p - d.y) * d.x; gb += (p - d.y); }
+      w -= 0.35 * gw / arr.length; b -= 0.35 * gb / arr.length;
+    }
+    return { w, b, thr: -b / w };
+  };
+  const lgBase = fitLogi(pts);
+  const lgOut = fitLogi([...pts, { x: 60, y: 1 }]);
+
+  let withOutlier = false, mix = 0;
+
+  const btn = $('#logiToggle');
+  btn.addEventListener('click', () => {
+    withOutlier = !withOutlier;
+    btn.textContent = withOutlier ? '移除月入 60 万的富豪' : '加入月入 60 万的富豪';
+    btn.classList.toggle('primary', !withOutlier);
+    $('#logiThreshold').textContent = (withOutlier ? fitOut.thr : fitBase.thr).toFixed(2) + ' 万';
+  });
+  $('#logiThreshold').textContent = fitBase.thr.toFixed(2) + ' 万';
+  $('#logiLogiThreshold').textContent = '4.50 万（不动）';
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    mix = clamp(mix + (withOutlier ? 1 : -1) * dt * 1.6, 0, 1);
+    const m = easeInOut(mix);
+
+    // layout: top = income axis with batch decision; bottom = S-curve
+    const PL = 54 * S, PR = 26 * S, PT = 20 * S;
+    const topH = H * 0.34;
+    const bandTop = PT + 20 * S, bandBot = PT + topH;
+    const bandH = bandBot - bandTop;
+    const X = x => PL + (x / 60) * (W - PL - PR);
+    const Y = y => bandBot - y * bandH * 0.9;
+
+    const a = lerp(fitBase.a, fitOut.a, m), b = lerp(fitBase.b, fitOut.b, m);
+    const thr = (0.5 - b) / a;
+
+    // ---------- top: linear regression trying to classify ----------
+    text(ctx, '直线硬套是非题：会被极端值拉歪', PL + 4 * S, PT + 10 * S, { size: 11 * S, color: MUTED, weight: 650 });
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(PL, Y(0)); ctx.lineTo(W - PR, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PL, Y(0)); ctx.lineTo(PL, bandTop - 4 * S); ctx.stroke();
+    for (const x of [0, 10, 20, 30, 40, 50, 60]) text(ctx, x + '', X(x), Y(0) + 14 * S, { size: 10 * S, color: MUTED, align: 'center', mono: true });
+    text(ctx, '月收入（万元）', W - PR, Y(0) + 26 * S, { size: 10.5 * S, color: MUTED, align: 'right' });
+    text(ctx, '批 1', PL - 8 * S, Y(1) + 3 * S, { size: 10 * S, color: MUTED, align: 'right' });
+    text(ctx, '不批 0', PL - 8 * S, Y(0) + 3 * S, { size: 10 * S, color: MUTED, align: 'right' });
+
+    dashLine(ctx, PL, Y(1), W - PR, Y(1), 'rgba(20,40,59,.10)', 1, [3, 4]);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(PL, bandTop, W - PL - PR, bandH + 2 * S); ctx.clip();
+    ctx.strokeStyle = RED; ctx.lineWidth = 2.8 * S; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X(0), Y(clamp(a * 0 + b, -0.5, 4.5))); ctx.lineTo(X(60), Y(clamp(a * 60 + b, -0.5, 4.5))); ctx.stroke();
+    ctx.restore();
+
+    // threshold line + pill (placed right of threshold, above y=0, where no points sit)
+    const tx = X(thr);
+    ctx.save();
+    dashLine(ctx, tx, bandTop, tx, Y(0), INK, 1.4 * S, [4, 4], time * 10);
+    const tw = 82 * S;
+    const px0 = clamp(tx + 6 * S, PL, W - PR - tw);
+    rr(ctx, px0, Y(0) - 27 * S, tw, 20 * S, 7 * S); ctx.fillStyle = INK; ctx.fill();
+    text(ctx, '门槛 ' + thr.toFixed(2) + ' 万', px0 + tw / 2, Y(0) - 17 * S, { size: 10.5 * S, color: '#fff', align: 'center', baseline: 'middle', mono: true, weight: 700 });
+    ctx.restore();
+
+    for (const d of pts) {
+      const t = easeBack(clamp((time - 0.15) / 0.4, 0, 1));
+      const px = X(d.x), py = Y(d.y);
+      dot(ctx, px, py, 7 * S * t, d.y ? GOLD : 'rgba(31,111,139,.85)', '#fff', 2 * S);
+      if (d.y) text(ctx, '批', px, py - 13 * S, { size: 10 * S, color: GOLD, align: 'center', weight: 700 });
+    }
+    if (m > 0.01) {
+      const px = X(60), py = Y(1);
+      const pop = easeBack(m);
+      dot(ctx, px, py, 8.5 * S * pop, RED, '#fff', 2.4 * S);
+      ctx.save(); ctx.globalAlpha = m;
+      text(ctx, '月入 60 万', px, py - 14 * S, { size: 10.5 * S, color: RED, align: 'right', weight: 700 });
+      ctx.restore();
+    }
+    if (m < 0.99) {
+      const px = X(6), py = Y(1);
+      ctx.save(); ctx.globalAlpha = 1 - m;
+      dot(ctx, px, py, 7 * S, GOLD, '#fff', 2 * S);
+      if (m > 0.35) {
+        const vt = clamp((m - 0.35) / 0.3, 0, 1);
+        ctx.globalAlpha = vt;
+        text(ctx, '被误杀 ✕', px, py + 22 * S, { size: 10.5 * S, color: RED, align: 'center', weight: 800 });
+      }
+      ctx.restore();
+    }
+
+    // ---------- bottom: sigmoid ----------
+    const by = bandBot + 52 * S, bh = H - by - 40 * S;
+    const bx = PL, bw = W - PL - PR;
+    const smax = 12;
+    const SX = x => bx + (x / smax) * bw;
+    const SY = p => by + bh - p * bh;
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.stroke();
+    dashLine(ctx, bx, SY(0.5), bx + bw, SY(0.5), 'rgba(20,40,59,.25)', 1.2, [4, 4]);
+    dashLine(ctx, bx, SY(1), bx + bw, SY(1), 'rgba(20,40,59,.10)', 1, [3, 4]);
+    text(ctx, '线性输出 z = 1.04 × 月收入 − 4.68', bx + 4 * S, by - 22 * S, { size: 10.5 * S, color: MUTED, align: 'left' });
+    text(ctx, '概率 σ(z)', bx + 6 * S, by + 13 * S, { size: 10.5 * S, color: MUTED, weight: 650 });
+    text(ctx, '0.5', bx - 6 * S, SY(0.5) + 3 * S, { size: 10 * S, color: MUTED, align: 'right', mono: true });
+    text(ctx, '1', bx - 6 * S, SY(1) + 3 * S, { size: 10 * S, color: MUTED, align: 'right', mono: true });
+    text(ctx, '0', bx - 6 * S, SY(0) + 3 * S, { size: 10 * S, color: MUTED, align: 'right', mono: true });
+
+    // sigmoid curve: video's logistic output z = 1.04 * 月收入 - 4.68
+    const lw = 1.04, lb = -4.68;
+    const ct = easeOut(clamp((time - 0.35) / 0.75, 0, 1));
+    ctx.save();
+    ctx.strokeStyle = VIOLET; ctx.lineWidth = 3 * S; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(124,92,191,.22)'; ctx.shadowBlur = 8 * S;
+    ctx.beginPath();
+    const steps = 80, n = Math.floor(steps * ct);
+    for (let i = 0; i <= n; i++) {
+      const x = i / steps * smax, p = 1 / (1 + Math.exp(-(lw * x + lb)));
+      i === 0 ? ctx.moveTo(SX(x), SY(p)) : ctx.lineTo(SX(x), SY(p));
+    }
+    ctx.stroke(); ctx.restore();
+
+    for (const x of [0, 3, 6, 9, 12]) text(ctx, x + '', SX(x), by + bh + 15 * S, { size: 10 * S, color: MUTED, align: 'center', mono: true });
+    text(ctx, '月收入（万元）', bx + bw / 2, by + bh + 31 * S, { size: 10.5 * S, color: MUTED, align: 'center' });
+
+    if (ct > .8) {
+      const p6 = 1 / (1 + Math.exp(-(lw * 6 + lb)));
+      const px = SX(6), py = SY(p6);
+      dashLine(ctx, px, by + bh, px, py, 'rgba(217,154,43,.55)', 1.2, [3, 3]);
+      dot(ctx, px, py, 5.5 * S, GOLD, '#fff', 1.8 * S);
+      text(ctx, `月入 6 万 → ${(p6 * 100).toFixed(0)}%`, px + 8 * S, py - 7 * S, { size: 10.5 * S, color: INK, weight: 700 });
+      const p60 = 1 / (1 + Math.exp(-(lw * 60 + lb)));
+      const ax = bx + bw - 4 * S, ay = SY(p60);
+      dot(ctx, ax, ay, 5.5 * S, RED, '#fff', 1.8 * S);
+      text(ctx, `月入 60 万 → ${(p60 * 100).toFixed(1)}%`, ax - 8 * S, ay + 17 * S, { size: 10.5 * S, color: RED, align: 'right', weight: 700 });
+      const thrL = 4.5;
+      const pm = SX(thrL);
+      dashLine(ctx, pm, SY(0.5), pm, by + bh, 'rgba(124,92,191,.55)', 1.3, [4, 4]);
+      text(ctx, '50% 分界 4.50 万', pm + 6 * S, SY(0.5) - 8 * S, { size: 10 * S, color: VIOLET, weight: 700 });
+    }
+  }
+  setupCanvas('cvLogistic', draw);
+})();
+
+/* =========================================================
+   03  SVM
+========================================================= */
+(() => {
+  const R = mulberry32(11);
+  const g = (rng, mx, my, sx, sy, n) => { const a = []; for (let i = 0; i < n; i++) a.push({ x: mx + gauss(rng) * sx, y: my + gauss(rng) * sy }); return a; };
+  const lineA = g(R, 2.4, 2.55, .62, .62, 15);
+  const lineB = g(R, 5.8, 6.15, .62, .62, 15);
+  const circleA = g(R, 4.0, 4.0, .82, .82, 16);
+  const circleB = (() => { const a = []; for (let i = 0; i < 18; i++) { const ang = i / 18 * TAU + R() * .25; const rr = 3.05 + (R() - .5) * .35; a.push({ x: 4 + Math.cos(ang) * rr, y: 4 + Math.sin(ang) * rr }); } return a; })();
+
+  let mode = 0, mix = 0, hideT = 0;
+  const btnT = $('#svmToggle'), btnH = $('#svmHide');
+  btnT.addEventListener('click', () => {
+    mode = mode ? 0 : 1;
+    btnT.textContent = mode ? '换回线性可分' : '换成同心圆（核技巧升维）';
+    $('#svmModeChip').textContent = mode ? '线性不可分 · 核技巧 z = r²' : '线性可分 · 最大间隔';
+    $('#svmCount').textContent = mode ? '— 个' : '— 个';
+  });
+  btnH.addEventListener('click', () => { hideT = hideT ? 0 : 1; btnH.textContent = hideT ? '显示全部点' : '隐藏非支持向量'; });
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    mix = clamp(mix + (mode ? 1 : -1) * dt * 1.4, 0, 1);
+    const m = easeInOut(mix);
+    hideT = clamp(hideT + (hideT > 0.5 ? 1 : -1) * dt, 0, 1);
+
+    const padX = W * .12, padY = H * .10;
+    const X = x => padX + x / 8 * (W - padX * 2);
+    const Y = y => H - padY - y / 8 * (H - padY * 2);
+
+    // frame
+    ctx.strokeStyle = 'rgba(20,40,59,.06)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(padX, padY + i * (H - 2 * padY) / 4); ctx.lineTo(W - padX, padY + i * (H - 2 * padY) / 4); ctx.stroke(); }
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(padX + i * (W - 2 * padX) / 4, padY); ctx.lineTo(padX + i * (W - 2 * padX) / 4, H - padY); ctx.stroke(); }
+
+    if (m < 0.99) {
+      // ----- linear separable -----
+      const A = lineA, B = lineB;
+      // hyperplane: points satisfy x + y = c
+      const w = { x: 1, y: 1 }, norm = Math.SQRT2;
+      const c = 8.35; // w·x = c
+      // support vectors
+      const proj = p => (p.x * w.x + p.y * w.y - c) / norm;
+      const nearest = (arr, sign) => arr.map(p => ({ p, d: sign * proj(p) })).sort((a, b) => a.d - b.d).slice(0, 2);
+      const svA = nearest(A, -1), svB = nearest(B, 1);
+      const dmin = Math.min(svA[0].d, svB[0].d);
+      const cA = c - dmin * norm, cB = c + dmin * norm;
+      const alpha = 1 - m;
+      if (alpha > 0.5) $('#svmCount').textContent = '4 个';
+
+      ctx.save(); ctx.globalAlpha = alpha;
+      // street
+      const drawLine = (cc, style, lw, dash) => {
+        // find crossings with plot box 0..8
+        const pts = [];
+        for (let x = 0; x <= 8; x += .1) { const y = (cc - x); if (y >= 0 && y <= 8) pts.push([x, y]); }
+        if (pts.length < 2) return;
+        ctx.save(); if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = style; ctx.lineWidth = lw * S;
+        ctx.beginPath(); ctx.moveTo(X(pts[0][0]), Y(pts[0][1])); ctx.lineTo(X(pts[pts.length - 1][0]), Y(pts[pts.length - 1][1])); ctx.stroke(); ctx.restore();
+      };
+      // street fill: polygon between lines clipped
+      ctx.save();
+      ctx.beginPath();
+      const poly = [];
+      for (let x = 0; x <= 8; x += .1) { const y = cB - x; if (y >= 0 && y <= 8) poly.push([x, y]); }
+      for (let x = 8; x >= 0; x -= .1) { const y = cA - x; if (y >= 0 && y <= 8) poly.push([x, y]); }
+      if (poly.length > 2) { ctx.moveTo(X(poly[0][0]), Y(poly[0][1])); for (const q of poly) ctx.lineTo(X(q[0]), Y(q[1])); ctx.closePath(); }
+      ctx.fillStyle = m < 0.3 ? 'rgba(124,92,191,.10)' : 'rgba(124,92,191,.10)'; ctx.fill();
+      ctx.restore();
+      drawLine(cA, 'rgba(124,92,191,.75)', 1.6, [6, 5]);
+      drawLine(cB, 'rgba(124,92,191,.75)', 1.6, [6, 5]);
+      // hyperplane
+      const mid = c;
+      ctx.save(); ctx.globalAlpha = alpha;
+      drawLine(mid, VIOLET, 3);
+      // width annotation
+      const p0 = { x: 4.15, y: 4.15 };
+      // random points
+      const svSet = new Set([...svA, ...svB].map(o => o.p));
+      for (const p of [...A, ...B]) {
+        const isA = A.includes(p);
+        const isSV = svSet.has(p);
+        const drift = (1 - hideT) * 1 + hideT * (isSV ? 1 : .12);
+        ctx.globalAlpha = alpha * drift;
+        dot(ctx, X(p.x), Y(p.y), (isSV ? 6.2 : 4.6) * S, isA ? VIOLET : '#2f6f63', '#fff', isSV ? 2.2 * S : 1.2 * S);
+        if (isSV) {
+          ctx.strokeStyle = 'rgba(124,92,191,.5)'; ctx.lineWidth = 1.2 * S;
+          ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 11 * S, 0, TAU); ctx.stroke();
+        }
+      }
+      // support labels
+      const sp = svB[0].p;
+      ctx.globalAlpha = alpha;
+      text(ctx, '支持向量', X(sp.x) + 14 * S, Y(sp.y) - 10 * S, { size: 10.5 * S, color: VIOLET, weight: 700 });
+      const streetP = { x: 6.8, y: 1.55 };
+      text(ctx, '安全街道', X(streetP.x), Y(streetP.y), { size: 11 * S, color: VIOLET, weight: 700, align: 'center' });
+      ctx.restore();
+    }
+    if (m > 0.01) {
+      // ----- kernel trick: circles -> lifted 3D view -----
+      const alpha = m;
+      ctx.save(); ctx.globalAlpha = alpha;
+      // right: 3D lifted view
+      const cx = W * 0.52, cy = H * 0.72, rw = W * 0.30;
+      // draw lifted points: z = r^2 mapped to vertical
+      const zOf = p => Math.hypot(p.x - 4, p.y - 4) ** 2;
+      const maxZ = 12;
+      const baseY = H * 0.72;
+      // floor ellipse
+      ctx.strokeStyle = 'rgba(20,40,59,.14)'; ctx.lineWidth = 1.2 * S;
+      ctx.beginPath(); ctx.ellipse(cx, baseY, rw, rw * .28, 0, 0, TAU); ctx.stroke();
+      // plot plane (slanted)
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, baseY, rw, rw * .28, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(124,92,191,.05)'; ctx.fill(); ctx.restore();
+      // points lifted
+      for (const p of circleA) {
+        const z = zOf(p); const lift = (z / maxZ) * (H * .34);
+        const px = cx + (p.x - 4) / 4 * rw * .62, py0 = baseY + (p.y - 4) / 4 * rw * .28;
+        dot(ctx, px, py0 - lift, 4.8 * S, VIOLET, '#fff', 1.2 * S);
+      }
+      for (const p of circleB) {
+        const z = zOf(p); const lift = (z / maxZ) * (H * .34);
+        const px = cx + (p.x - 4) / 4 * rw * .62, py0 = baseY + (p.y - 4) / 4 * rw * .28;
+        dot(ctx, px, py0 - lift, 4.8 * S, '#3b8c6e', '#fff', 1.2 * S);
+      }
+      // cutting plane
+      const cutY = baseY - (4 / maxZ) * (H * .34);
+      ctx.save();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 2.6 * S;
+      ctx.beginPath(); ctx.ellipse(cx, cutY, rw * .98, rw * .27, 0, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(217,154,43,.12)'; ctx.fill();
+      ctx.restore();
+      text(ctx, '水平一刀切开', cx + rw * .55, cutY - 8 * S, { size: 11 * S, color: GOLD, weight: 700 });
+      text(ctx, '按离圆心距离 z = r² 弹起', cx - rw * .95, baseY - H * .44, { size: 11 * S, color: MUTED, weight: 650 });
+      // left: 2D result circle
+      const lx = W * .20, ly = H * .42, rr2 = W * .13;
+      ctx.strokeStyle = 'rgba(20,40,59,.08)'; ctx.lineWidth = 1;
+      // mini axes
+      ctx.beginPath(); ctx.moveTo(lx - rr2 * 1.6, ly + rr2 * 1.6); ctx.lineTo(lx + rr2 * 1.6, ly + rr2 * 1.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx - rr2 * 1.6, ly + rr2 * 1.6); ctx.lineTo(lx - rr2 * 1.6, ly - rr2 * 1.6); ctx.stroke();
+      // squashed points on plane
+      for (const p of circleA) dot(ctx, lx + (p.x - 4) / 4 * rr2, ly + (p.y - 4) / 4 * rr2, 3.2 * S, VIOLET);
+      for (const p of circleB) dot(ctx, lx + (p.x - 4) / 4 * rr2, ly + (p.y - 4) / 4 * rr2, 3.2 * S, '#3b8c6e');
+      // circular boundary r=2
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 2.4 * S;
+      ctx.beginPath(); ctx.arc(lx, ly, rr2 * .5, 0, TAU); ctx.stroke();
+      text(ctx, '拍回二维 → 一个圆', lx, ly + rr2 * 1.6 + 20 * S, { size: 11 * S, color: GOLD, weight: 700, align: 'center' });
+      ctx.restore();
+    }
+  }
+  setupCanvas('cvSvm', draw);
+})();
+
+/* =========================================================
+   04  KNN
+========================================================= */
+(() => {
+  const R = mulberry32(21);
+  const pts = [];
+  // two half-moon-ish clusters
+  for (let i = 0; i < 34; i++) { const a = Math.PI * (0.05 + 0.9 * i / 33); pts.push({ x: 2.3 + Math.cos(a) * 1.6 + gauss(R) * .14, y: 2.3 + Math.sin(a) * 1.6 + gauss(R) * .14, c: 0 }); }
+  for (let i = 0; i < 34; i++) { const a = Math.PI * (1.05 + 0.9 * i / 33); pts.push({ x: 5.9 + Math.cos(a) * 1.6 + gauss(R) * .14, y: 5.9 + Math.sin(a) * 1.6 + gauss(R) * .14, c: 1 }); }
+  // add a noise point near cluster center for K=1 trap
+  pts.push({ x: 3.25, y: 3.15, c: 1, noise: true });
+
+  let K = 5;
+  let q = { x: 4.3, y: 3.8 };
+  let hoverPulse = 0;
+  const st = setupCanvas('cvKnn', draw);
+
+  const kInput = $('#knnK'), kOut = $('#knnKVal');
+  kInput.addEventListener('input', () => { K = +kInput.value; kOut.textContent = K; });
+  $('#knnTrap').addEventListener('click', () => { K = 1; kInput.value = 1; kOut.textContent = 1; q = { x: 3.3, y: 3.2 }; });
+  $('#knnReset').addEventListener('click', () => { q = { x: 4.3, y: 3.8 }; K = 5; kInput.value = 5; kOut.textContent = 5; });
+
+  if (st) {
+    const cv = st.canvas;
+    const toWorld = e => {
+      const r = cv.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * st.W, py = (e.clientY - r.top) / r.height * st.H;
+      return { x: clamp((px - st.padX) / (st.W - 2 * st.padX) * 8, 0.1, 7.9), y: clamp((st.H - py - st.padY) / (st.H - 2 * st.padY) * 8, 0.1, 7.9) };
+    };
+    cv.addEventListener('pointermove', e => { const w = toWorld(e); q = w; hoverPulse = 1; });
+    cv.addEventListener('pointerdown', e => { const w = toWorld(e); q = w; hoverPulse = 1; });
+  }
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    const padX = W * .08, padY = H * .08;
+    st.padX = padX; st.padY = padY;
+    const X = x => padX + x / 8 * (W - 2 * padX);
+    const Y = y => H - padY - y / 8 * (H - 2 * padY);
+    hoverPulse = Math.max(0, hoverPulse - dt * 2);
+
+    ctx.strokeStyle = 'rgba(20,40,59,.05)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(padX, padY + i * (H - 2 * padY) / 4); ctx.lineTo(W - padX, padY + i * (H - 2 * padY) / 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX + i * (W - 2 * padX) / 4, padY); ctx.lineTo(padX + i * (W - 2 * padX) / 4, H - padY); ctx.stroke();
+    }
+
+    // neighbors
+    const sorted = pts.map((p, i) => ({ p, i, d: Math.hypot(p.x - q.x, p.y - q.y) })).sort((a, b) => a.d - b.d);
+    const neigh = sorted.slice(0, K);
+    const maxD = neigh[neigh.length - 1]?.d || 1;
+    const votes = neigh.reduce((s, n) => { s[n.p.c]++; return s; }, [0, 0]);
+    const pred = votes[0] === votes[1] ? -1 : (votes[1] > votes[0] ? 1 : 0);
+
+    // radius circle
+    ctx.save();
+    ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), maxD / 8 * (W - 2 * padX), 0, TAU);
+    ctx.fillStyle = 'rgba(47,138,107,.07)'; ctx.fill();
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(47,138,107,.6)'; ctx.lineWidth = 1.5 * S; ctx.stroke();
+    ctx.restore();
+
+    // lines to neighbors
+    for (const n of neigh) {
+      ctx.strokeStyle = 'rgba(47,138,107,.42)'; ctx.lineWidth = 1.5 * S;
+      ctx.beginPath(); ctx.moveTo(X(q.x), Y(q.y)); ctx.lineTo(X(n.p.x), Y(n.p.y)); ctx.stroke();
+    }
+
+    // points
+    for (const p of pts) {
+      const isN = neigh.some(n => n.p === p);
+      const col = p.c ? RED : BLUE;
+      if (p.noise) {
+        ctx.save(); ctx.globalAlpha = .6 + .3 * Math.sin(time * 3);
+        ctx.strokeStyle = RED; ctx.lineWidth = 1.2 * S;
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), (isN ? 9 : 6.5) * S, 0, TAU); ctx.stroke(); ctx.restore();
+      }
+      dot(ctx, X(p.x), Y(p.y), (isN ? 6.2 : 4.6) * S, col, '#fff', isN ? 2 : 1.2);
+      if (isN) {
+        // number badge
+      }
+    }
+    // query point
+    const qx = X(q.x), qy = Y(q.y);
+    ctx.save();
+    const pulse = 1 + 0.12 * Math.sin(time * 4) + 0.25 * hoverPulse;
+    ctx.beginPath(); ctx.arc(qx, qy, 9.5 * S * pulse, 0, TAU);
+    ctx.fillStyle = pred === 0 ? BLUE : pred === 1 ? RED : MUTED; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * S; ctx.stroke();
+    text(ctx, '?', qx, qy + 1 * S, { size: 12 * S, color: '#fff', align: 'center', baseline: 'middle', weight: 800 });
+    ctx.restore();
+
+    // vote result chip (top-right)
+    let vx = W - padX - 232 * S, vy = padY + 4 * S;
+    const vw = 232 * S, vh = 46 * S;
+    ctx.save();
+    rr(ctx, vx, vy, vw, vh, 13 * S); ctx.fillStyle = 'rgba(255,253,248,.94)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(20,40,59,.09)'; ctx.lineWidth = 1; ctx.stroke();
+    text(ctx, `K = ${K} · ${K > 1 ? '少数服从多数' : '只看最近 1 个'}`, vx + 12 * S, vy + 18 * S, { size: 10.5 * S, color: MUTED, weight: 650 });
+    const resStr = pred === 1 ? '判：违约（红）' : pred === 0 ? '判：按时还款（蓝）' : '平票';
+    text(ctx, `${K} 邻居：${votes[0]} 蓝 / ${votes[1]} 红  →  ${resStr}`, vx + 12 * S, vy + 35 * S, { size: 11.5 * S, color: pred === 1 ? RED : pred === 0 ? BLUE : MUTED, weight: 750 });
+    ctx.restore();
+    // also add extra info for K=1 trap
+    if (K <= 1) {
+      text(ctx, '被一颗噪点带进沟里！', vx + vw, vy + vh + 16 * S, { size: 10.5 * S, color: RED, weight: 750, align: 'right' });
+    }
+    $('#knnVote').textContent = `K=${K} · ${votes[0]} 蓝 / ${votes[1]} 红`;
+  }
+})();
+
+/* =========================================================
+   05  NAIVE BAYES
+========================================================= */
+(() => {
+  const words = {
+    win: { spam: 0.6, ham: 0.01, label: '中奖' },
+    pay: { spam: 0.5, ham: 0.02, label: '汇款' }
+  };
+  let active = { win: true, pay: true };
+  const fmt = v => v >= 0.001 ? v.toFixed(4) : v.toExponential(2);
+  function update() {
+    const spam = 0.2 * Object.keys(words).reduce((s, k) => s * (active[k] ? words[k].spam : 1 - words[k].spam), 1);
+    const ham = 0.8 * Object.keys(words).reduce((s, k) => s * (active[k] ? words[k].ham : 1 - words[k].ham), 1);
+    const post = spam / (spam + ham);
+    const ratio = ham > 0 ? spam / ham : Infinity;
+    const spAn = ['0.2', ...Object.keys(words).map(k => active[k] ? words[k].spam : (1 - words[k].spam).toFixed(2))].join(' × ');
+    const hmAn = ['0.8', ...Object.keys(words).map(k => active[k] ? words[k].ham : (1 - words[k].ham).toFixed(2))].join(' × ');
+    const fmtNum = v => {
+      if (v >= 0.01) return parseFloat(v.toPrecision(3)).toString();
+      if (v >= 0.0001) return parseFloat(v.toPrecision(2)).toString();
+      return v.toExponential(2);
+    };
+    $('#nbSpamScore').textContent = fmtNum(spam);
+    $('#nbHamScore').textContent = fmtNum(ham);
+    $('#nbFormulaSpam').textContent = spAn;
+    $('#nbFormulaHam').textContent = hmAn;
+    $('#nbPosterior').innerHTML = (post * 100).toFixed(1) + '<small>%</small>';
+    $('#nbSpamBar').style.width = '100%';
+    $('#nbHamBar').style.width = clamp(spam / (spam + ham) * 100, 0.5, 100) + '%';
+    $('#nbPostBar').style.width = (post * 100).toFixed(1) + '%';
+    const activeWords = Object.keys(words).filter(k => active[k]);
+    let prior;
+    if (activeWords.length === 2) prior = '垃圾 20% · 垃圾侧得分压过正常侧 ' + ratio.toFixed(1) + ' 倍';
+    else if (activeWords.length === 1) prior = '垃圾 20% · 只出现「' + words[activeWords[0]].label + '」，另一个词按未出现计入';
+    else prior = '两个词都没出现 → 垃圾概率只剩 ' + (post * 100).toFixed(1) + '%';
+    $('#nbPriorNote').textContent = prior;
+    $$('.word-chip').forEach(el => el.classList.toggle('active', active[el.dataset.word]));
+  }
+  $$('.word-chip').forEach(el => el.addEventListener('click', () => { const k = el.dataset.word; active[k] = !active[k]; update(); }));
+  update();
+})();
+
+/* =========================================================
+   06  DECISION TREE
+========================================================= */
+(() => {
+  const R = mulberry32(31);
+  const pts = [];
+  // 4 regions: x<=3.06 / >3.06, y<=0.519 / > 0.519 etc
+  const regions = [
+    { x0: .4, x1: 2.9, y0: .04, y1: .48, val: 17.77, col: '#e3c79a' },
+    { x0: .4, x1: 2.9, y0: .54, y1: .9, val: 10.73, col: '#efe0c2' },
+    { x0: 3.2, x1: 4.9, y0: .04, y1: .32, val: 30.94, col: '#6c7f92' },
+    { x0: 3.2, x1: 4.9, y0: .38, y1: .9, val: 20.98, col: '#b3bfc9' },
+  ];
+  for (const r of regions) {
+    for (let i = 0; i < 20; i++) {
+      const x = lerp(r.x0, r.x1, R()), y = lerp(r.y0, r.y1, R());
+      pts.push({ x, y, val: r.val + (R() - .5) * 2.2, col: r.col });
+    }
+  }
+  let step = 0, anim = 0; // show splits up to step (0..3)
+  const paths = [
+    '全部样本 → 组内额度最接近的一刀',
+    '第 1 刀：月收入 > 3.06 万？',
+    '第 2 刀：左支 负债率 > 0.519？右支 负债率 > 0.347？',
+    '完成！月收入 > 3.06 且 负债率 ≤ 0.347 → 额度 30.94 万'
+  ];
+  const labels = ['第 0 步 · 根节点', '第 1 层 · 月收入切一刀', '第 2 层 · 负债率再切', '第 3 层 · 4 个叶子'];
+  const btn = $('#dtNext');
+  btn.addEventListener('click', () => { step = Math.min(3, step + 1); anim = 0; sync(); });
+  $('#dtReplay').addEventListener('click', () => { step = 0; anim = 0; sync(); });
+  function sync() { $('#dtStepLabel').textContent = labels[step]; $('#dtPath').textContent = paths[step]; btn.disabled = step >= 3; }
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    anim = Math.min(1, anim + dt * 1.8);
+    const PL = 58 * S, PR = 28 * S, PT = 44 * S, PB = 74 * S;
+    const xmin = 0, xmax = 5.2, ymin = 0, ymax = 1.0;
+    const X = x => PL + (x - xmin) / (xmax - xmin) * (W - PL - PR);
+    const Y = y => H - PB - (y - ymin) / (ymax - ymin) * (H - PT - PB);
+    // grid + axes
+    ctx.strokeStyle = 'rgba(20,40,59,.06)'; ctx.lineWidth = 1;
+    for (let x = 1; x <= 5; x++) { ctx.beginPath(); ctx.moveTo(X(x), Y(ymin)); ctx.lineTo(X(x), Y(ymax)); ctx.stroke(); }
+    for (let y = .3; y <= .9; y += .3) { ctx.beginPath(); ctx.moveTo(X(xmin), Y(y)); ctx.lineTo(X(xmax), Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(PL, Y(ymin)); ctx.lineTo(W - PR, Y(ymin)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PL, Y(ymin)); ctx.lineTo(PL, PT); ctx.stroke();
+    for (let x = 1; x <= 5; x++) text(ctx, x + '', X(x), Y(ymin) + 16 * S, { size: 10.5 * S, color: MUTED, align: 'center', mono: true });
+    for (const y of [.3, .6, .9]) text(ctx, y.toFixed(1), PL - 7 * S, Y(y) + 3 * S, { size: 10.5 * S, color: MUTED, align: 'right', mono: true });
+    text(ctx, '月收入（万元）', X((xmin + xmax) / 2), H - 12 * S, { size: 11 * S, color: MUTED, align: 'center' });
+    ctx.save(); ctx.translate(17 * S, Y(.5)); ctx.rotate(-Math.PI / 2); text(ctx, '负债率', 0, 0, { size: 11 * S, color: MUTED, align: 'center' }); ctx.restore();
+
+    const fillRegion = (x0, y0, x1, y1, col, alpha) => {
+      if (alpha <= 0) return;
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.fillRect(X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
+      ctx.restore();
+    };
+    const cellLabel = (x0, y0, x1, y1, val, alpha) => {
+      if (alpha <= 0) return;
+      ctx.save(); ctx.globalAlpha = alpha;
+      const cx = (X(x0) + X(x1)) / 2, cy = (Y(y0) + Y(y1)) / 2;
+      const tw = 86 * S, th = 30 * S;
+      rr(ctx, cx - tw / 2, cy - th / 2, tw, th, 9 * S); ctx.fillStyle = 'rgba(255,253,248,.94)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,40,59,.12)'; ctx.lineWidth = 1; ctx.stroke();
+      text(ctx, val, cx, cy + 1 * S, { size: 13.5 * S, color: INK, align: 'center', baseline: 'middle', weight: 800, mono: true });
+      ctx.restore();
+    };
+
+    if (step >= 1) {
+      fillRegion(0, 0, 3.06, 1, 'rgba(217,154,43,.12)', 1);
+      fillRegion(3.06, 0, 5.2, 1, 'rgba(31,111,139,.10)', 1);
+    }
+    if (step >= 2) {
+      const a = step >= 3 ? .85 : anim;
+      fillRegion(0, 0, 3.06, 0.519, 'rgba(217,154,43,.16)', a);
+      fillRegion(0, 0.519, 3.06, 1, 'rgba(201,80,63,.12)', a);
+      fillRegion(3.06, 0, 5.2, 0.347, 'rgba(31,111,139,.18)', a);
+      fillRegion(3.06, 0.347, 5.2, 1, 'rgba(124,92,191,.10)', a);
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const t = easeBack(clamp((time - i * 0.012) / 0.4, 0, 1));
+      const px = X(p.x), py = Y(p.y);
+      dot(ctx, px, py, 4.4 * S * t, step >= 2 ? 'rgba(255,255,255,.92)' : p.col, '#8a9aa8', 1.2 * S);
+    }
+
+    if (step >= 2) {
+      const a = step >= 3 ? 1 : clamp(anim * 1.4, 0, 1);
+      cellLabel(0, 0, 3.06, 0.519, '17.77 万', a);
+      cellLabel(0, 0.519, 3.06, 1, '10.73 万', a);
+      cellLabel(3.06, 0, 5.2, 0.347, '30.94 万', a);
+      cellLabel(3.06, 0.347, 5.2, 1, '20.98 万', a);
+    }
+
+    const drawSplitV = (x, y0, y1, label, alpha) => {
+      if (alpha <= 0) return;
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6 * S; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X(x), Y(y0)); ctx.lineTo(X(x), Y(y0) + (Y(y1) - Y(y0)) * anim); ctx.stroke();
+      const lw = 132 * S;
+      const bx = clamp(X(x) - lw / 2, PL, W - PR - lw);
+      rr(ctx, bx, PT - 14 * S, lw, 26 * S, 9 * S); ctx.fillStyle = INK; ctx.fill();
+      text(ctx, label, bx + lw / 2, PT - 1 * S, { size: 11 * S, color: '#fff', align: 'center', baseline: 'middle', mono: true, weight: 700 });
+      ctx.restore();
+    };
+    const drawSplitH = (y, x0, x1, label, alpha) => {
+      if (alpha <= 0) return;
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6 * S; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X(x0), Y(y)); ctx.lineTo(X(x0) + (X(x1) - X(x0)) * anim, Y(y)); ctx.stroke();
+      const lw = 132 * S;
+      const bx = clamp((X(x0) + X(x1)) / 2 - lw / 2, PL + 2 * S, W - PR - lw - 2 * S);
+      rr(ctx, bx, Y(y) - 12 * S, lw, 24 * S, 9 * S); ctx.fillStyle = INK; ctx.fill();
+      text(ctx, label, bx + lw / 2, Y(y) + .5 * S, { size: 10.5 * S, color: '#fff', align: 'center', baseline: 'middle', mono: true, weight: 700 });
+      ctx.restore();
+    };
+    if (step >= 3) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+      ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 3.2 * S; ctx.globalAlpha = .55 + .45 * pulse;
+      rr(ctx, X(3.06) + 1, Y(0.347) + 1, X(5.2) - X(3.06) - 2, Y(0) - Y(0.347) - 2, 6 * S); ctx.stroke(); ctx.restore();
+      const lw = 196 * S;
+      const bx = clamp(W - PR - lw - 4 * S, PL, W - PR - lw);
+      const byy = Y(0) + 27 * S;
+      rr(ctx, bx, byy, lw, 22 * S, 8 * S); ctx.fillStyle = GOLD; ctx.fill();
+      text(ctx, '→ 月收入 > 3.06 且 负债率 ≤ 0.347', bx + lw / 2, byy + 11 * S, { size: 9.8 * S, color: '#fff', align: 'center', baseline: 'middle', weight: 750, mono: true });
+    }
+    if (step >= 1) drawSplitV(3.06, 0, 1, '月收入 > 3.06？', 1);
+    if (step >= 2) {
+      drawSplitH(0.519, 0, 3.06, '负债率 > 0.519？', 1);
+      drawSplitH(0.347, 3.06, 5.2, '负债率 > 0.347？', 1);
+    }
+
+  }
+  sync();
+  setupCanvas('cvTree', draw);
+})();
+
+/* =========================================================
+   07  RANDOM FOREST
+========================================================= */
+(() => {
+  const forest = $('#forestStage'), dots = $('#rfDots'), stage = $('#rfStage');
+  const dotData = [], treeData = [];
+  const R = mulberry32(91);
+  for (let i = 0; i < 50; i++) {
+    const treeVal = 21 + (R() - .5) * 9;
+    treeData.push(treeVal);
+    dotData.push(treeVal + gauss(R) * 0.45);
+  }
+  treeData.sort((a, b) => a - b);
+  function build() {
+    forest.classList.remove('planted'); dots.innerHTML = ''; forest.innerHTML = '';
+    dotData.forEach((v, i) => {
+      const t = document.createElement('div'); t.className = 'tree'; t.style.setProperty('--i', i);
+      t.style.setProperty('--rot', ((i % 7) - 3) * 1.4 + 'deg');
+      const h = 18 + (i % 5) * 4 + (i % 3) * 2;
+      t.innerHTML = `<svg viewBox="0 0 26 38" width="100%" height="100%">
+        <rect x="11.5" y="27" width="3" height="11" rx="1.4" fill="#8a6543"/>
+        <path d="M13 2 L23 27 L3 27 Z" fill="${['#2f8a6b','#3d9d7c','#26765b'][i%3]}"/>
+        <path d="M13 0 L20 15 L6 15 Z" fill="${['#3d9d7c','#54b291','#2f8a6b'][i%3]}"/>
+      </svg>`;
+      forest.appendChild(t);
+    });
+    dotData.forEach((v, i) => {
+      const d = document.createElement('i'); d.className = 'rf-dot'; d.style.setProperty('--i', i);
+      d.style.left = ((v - 15) / 15 * 100).toFixed(2) + '%';
+      d.style.setProperty('--y', ((R() - .5) * 16).toFixed(1) + 'px');
+      dots.appendChild(d);
+    });
+  }
+  // only plant when scrolled into view (don't hide when scrolling out)
+  build();
+  let plantedOnce = false;
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting && !plantedOnce) { plantedOnce = true; setTimeout(() => stage.classList.add('planted'), 200); io.disconnect(); }
+  }, { threshold: .25 });
+  io.observe(stage);
+  $('#rfReplay').addEventListener('click', () => { stage.classList.remove('planted'); build(); setTimeout(() => stage.classList.add('planted'), 120); });
+})();
+
+/* =========================================================
+   08  GBDT
+========================================================= */
+(() => {
+  const target = 26.36;
+  const preds = [18.27, 19.2, 19.8];
+  let cur = 0; // number of trees shown
+  const MAX = 40;
+  let sequence = [];
+  {
+    let p = 18.27;
+    sequence.push(p);
+    for (let i = 0; i < MAX; i++) {
+      const r = target - p;
+      const step = r * 0.15 * (0.72 + 0.28 * Math.sin(i * 1.7 + 0.6) ** 2) + 0.05 * Math.sin(i * 2.3);
+      p = p + step;
+      sequence.push(p);
+    }
+  }
+  let shown = 0, playing = false, timer = 0;
+
+  const elPred = $('#gbPred'), elRes = $('#gbResidual'), elRound = $('#gbRound');
+  function readout() {
+    const p = sequence[Math.floor(shown)];
+    elPred.textContent = p.toFixed(2) + ' 万';
+    elRes.textContent = Math.max(0, target - p).toFixed(2) + ' 万';
+    elRound.textContent = Math.floor(shown);
+  }
+  function start() { shown = 0; playing = true; timer = 0; }
+  $('#gbReplay').addEventListener('click', start);
+  start();
+  readout();
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    // autoplay
+    if (playing) {
+      timer += dt;
+      if (timer > 0.16) { timer = 0; shown = Math.min(MAX, shown + 1); readout(); if (shown >= MAX) playing = false; }
+    } else if (shown === 0 && time > 0.5) { playing = true; }
+
+    const PL = 56 * S, PR = 26 * S, PT = 34 * S, PB = 44 * S;
+    const xmin = 0, xmax = MAX, ymin = 16, ymax = 29;
+    const X = x => PL + x / xmax * (W - PL - PR);
+    const Y = y => H - PB - (y - ymin) / (ymax - ymin) * (H - PT - PB);
+    // axes
+    ctx.strokeStyle = 'rgba(20,40,59,.06)'; ctx.lineWidth = 1;
+    for (let y = 18; y <= 28; y += 2) { ctx.beginPath(); ctx.moveTo(PL, Y(y)); ctx.lineTo(W - PR, Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(PL, H - PB); ctx.lineTo(W - PR, H - PB); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PL, H - PB); ctx.lineTo(PL, PT); ctx.stroke();
+    for (const y of [18, 20, 22, 24, 26, 28]) text(ctx, y + '', PL - 7 * S, Y(y) + 3 * S, { size: 10 * S, color: MUTED, align: 'right', mono: true });
+    for (const x of [0, 10, 20, 30, 40]) text(ctx, x + '', X(x), H - PB + 16 * S, { size: 10 * S, color: MUTED, align: 'center', mono: true });
+    text(ctx, '第几棒（棵浅树）', X(20), H - 10 * S, { size: 10.5 * S, color: MUTED, align: 'center' });
+    ctx.save(); ctx.translate(15 * S, Y(22.5)); ctx.rotate(-Math.PI / 2); text(ctx, '预测额度（万元）', 0, 0, { size: 10.5 * S, color: MUTED, align: 'center' }); ctx.restore();
+
+    // target line
+    dashLine(ctx, PL, Y(target), W - PR, Y(target), RED, 1.6 * S, [6, 5], time * 12);
+    text(ctx, '真实额度 26.36 万', W - PR - 6 * S, Y(target) - 10 * S, { size: 11 * S, color: RED, align: 'right', weight: 750, mono: true });
+
+    // initial mean
+    dashLine(ctx, PL, Y(18.27), W - PR, Y(18.27), 'rgba(20,40,59,.25)', 1.2 * S, [3, 4]);
+    text(ctx, '全表均值 18.27 万', PL + 6 * S, Y(18.27) + 14 * S, { size: 10 * S, color: MUTED, mono: true });
+
+    // curve
+    const n = Math.floor(shown);
+    if (n > 0) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(PL, 0, W - PR, 0);
+      grad.addColorStop(0, 'rgba(201,80,63,.8)'); grad.addColorStop(1, RED);
+      ctx.strokeStyle = grad; ctx.lineWidth = 3 * S; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) { const px = X(i), py = Y(sequence[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+      ctx.stroke();
+      // area fill
+      ctx.lineTo(X(n), Y(ymin)); ctx.lineTo(X(0), Y(ymin)); ctx.closePath();
+      const grad2 = ctx.createLinearGradient(0, PT, 0, H - PB);
+      grad2.addColorStop(0, 'rgba(201,80,63,.18)'); grad2.addColorStop(1, 'rgba(201,80,63,.02)');
+      ctx.fillStyle = grad2; ctx.fill();
+      ctx.restore();
+      // dots: first two rounds highlighted, every fifth small dot
+      for (let i = 1; i <= n; i++) {
+        const big = i <= 2;
+        if (big || i % 5 === 0 || i === n) {
+          dot(ctx, X(i), Y(sequence[i]), (big ? 5.6 : 3.6) * S, big ? GOLD : RED, '#fff', big ? 2 : 1.2);
+        }
+      }
+      // step info card (top-left)
+      const stepLines = ['第 0 步：全表均值 18.27'];
+      if (n >= 1) stepLines.push('第 1 棵：+0.93 → 19.20');
+      if (n >= 2) stepLines.push('第 2 棵：+0.60 → 19.80');
+      const cw = 168 * S, chh = (stepLines.length * 17 + 12) * S;
+      ctx.save();
+      rr(ctx, PL + 8 * S, PT + 10 * S, cw, chh, 10 * S);
+      ctx.fillStyle = 'rgba(255,253,248,.92)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,40,59,.09)'; ctx.lineWidth = 1; ctx.stroke();
+      stepLines.forEach((ln, i) => text(ctx, ln, PL + 18 * S, PT + 25 * S + i * 17 * S, { size: 10 * S, color: i === 0 ? MUTED : GOLD, weight: 700, mono: true }));
+      ctx.restore();
+      // current pill (hide at the final step: endpoint meets the true line)
+      const cp = sequence[n];
+      const px = X(n), py = Y(cp);
+      if (n < MAX) {
+        ctx.save();
+        const rw = 94 * S, rh = 26 * S;
+        const bx = clamp(px - rw / 2, PL, W - PR - rw);
+        rr(ctx, bx, py - rh - 12 * S, rw, rh, 9 * S); ctx.fillStyle = INK; ctx.fill();
+        text(ctx, cp.toFixed(2) + ' 万', bx + rw / 2, py - rh / 2 - 11.5 * S + 1 * S, { size: 11.5 * S, color: '#fff', align: 'center', baseline: 'middle', mono: true, weight: 700 });
+        ctx.restore();
+      }
+      // residual arrow at current point
+      if (target - cp > 0.25) {
+        const ax = X(n) + 16 * S;
+        // bracket between current and target
+        ctx.save(); ctx.strokeStyle = 'rgba(201,80,63,.55)'; ctx.lineWidth = 1.4 * S;
+        ctx.beginPath(); ctx.moveTo(ax, py); ctx.lineTo(ax, Y(target)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax - 4 * S, py); ctx.lineTo(ax + 4 * S, py); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax - 4 * S, Y(target)); ctx.lineTo(ax + 4 * S, Y(target)); ctx.stroke();
+        if (n < 30) text(ctx, '残差 ' + (target - cp).toFixed(2), ax + 7 * S, (py + Y(target)) / 2, { size: 10 * S, color: RED, weight: 700, mono: true });
+        ctx.restore();
+      }
+    }
+  }
+  setupCanvas('cvGbdt', draw);
+})();
+
+/* =========================================================
+   09  K-MEANS
+========================================================= */
+(() => {
+  // seed 829, sd 0.6, init (1,8.8),(8.8,1),(4.5,4.5), scaled so SSE0=788 -> [788, 240.62, 62] (drop 92.1%)
+  const R = mulberry32(829);
+  const raw = [];
+  const centers0 = [[2.1, 2.0], [7.2, 3.0], [4.4, 7.6]];
+  for (const C of centers0) for (let i = 0; i < 30; i++) raw.push({ x: C[0] + gauss(R) * 0.6, y: C[1] + gauss(R) * 0.6 });
+  const sseOf = (pts, c) => pts.reduce((s, p) => { let b = 1e9; for (const q of c) b = Math.min(b, (p.x - q.x) ** 2 + (p.y - q.y) ** 2); return s + b; }, 0);
+  const init0 = [{ x: 1, y: 8.8 }, { x: 8.8, y: 1 }, { x: 4.5, y: 4.5 }];
+  const s0raw = sseOf(raw, init0);
+  const scale = Math.sqrt(788 / s0raw);
+  const pts = raw.map(p => ({ x: p.x * scale, y: p.y * scale }));
+  const initial = init0.map(q => ({ x: q.x * scale, y: q.y * scale }));
+  const history = []; // snapshots: {centers, assign, sse}
+  let c = initial.map(q => ({ ...q }));
+  history.push({ centers: c.map(q => ({ ...q })), assign: null, sse: 788 });
+  for (let it = 1; it <= 2; it++) {
+    const groups = [[], [], []];
+    pts.forEach((p, i) => { let bi = 0, bd = 1e9; c.forEach((q, k) => { const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2; if (d < bd) { bd = d; bi = k; } }); groups[bi].push(i); });
+    c = groups.map((g, k) => g.length ? { x: g.reduce((s, i) => s + pts[i].x, 0) / g.length, y: g.reduce((s, i) => s + pts[i].y, 0) / g.length } : c[k]);
+    history.push({ centers: c.map(q => ({ ...q })), assign: groups.map(g => g.slice()), sse: sseOf(pts, c) });
+  }
+  const rounds = history.length - 1; // 2
+  const COL = [BLUE, RED, GOLD];
+  let round = 0, phase = 0, animT = 0, auto = false, autoT = 0;
+
+  const elStage = $('#kmStage'), elSse = $('#kmSse'), elDrop = $('#kmDrop');
+  function readout() {
+    const h = history[round];
+    elSse.textContent = Math.round(h.sse);
+    elDrop.textContent = ((1 - h.sse / 788) * 100).toFixed(1) + '%';
+    elStage.textContent = round === 0 ? '开局 · 3 面旗随便撒' : (round === rounds ? `第 ${round} 轮 · 旗帜纹丝不动了 ✓` : `第 ${round} 轮 · 重新归队 / 挪旗`);
+  }
+  function next() {
+    if (round >= rounds) { round = 0; phase = 0; animT = 0; readout(); return; }
+    round++; phase = 0; animT = 0; readout();
+  }
+  function reset() { round = 0; phase = 0; animT = 0; auto = false; readout(); }
+  $('#kmNext').addEventListener('click', () => { auto = false; next(); });
+  $('#kmReset').addEventListener('click', reset);
+  $('#kmAuto').addEventListener('click', () => { auto = !auto; autoT = 0; });
+  readout();
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    if (auto) {
+      autoT += dt;
+      if (autoT > 1.9) { autoT = 0; if (round >= rounds) { round = 0; phase = 0; } else { round++; phase = 0; } readout(); }
+    }
+    animT = Math.min(1, animT + dt * 1.5);
+
+    const padX = W * .09, padY = H * .10;
+    const X = x => padX + x / 10 * (W - 2 * padX);
+    const Y = y => H - padY - y / 10 * (H - 2 * padY);
+    ctx.strokeStyle = 'rgba(20,40,59,.05)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      ctx.beginPath(); ctx.moveTo(padX, padY + i * (H - 2 * padY) / 5); ctx.lineTo(W - padX, padY + i * (H - 2 * padY) / 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX + i * (W - 2 * padX) / 5, padY); ctx.lineTo(padX + i * (W - 2 * padX) / 5, H - padY); ctx.stroke();
+    }
+
+    const h = history[round];
+    const prev = round > 0 ? history[round - 1] : null;
+    // assignment colors: previous assignment fades toward new
+    let assign = h.assign;
+    if (!assign) {
+      // initial: assign by nearest of initial centers for display
+      const groups = [[], [], []];
+      pts.forEach((p, i) => { let bi = 0, bd = 1e9; h.centers.forEach((q, k) => { const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2; if (d < bd) { bd = d; bi = k; } }); groups[bi].push(i); });
+      assign = groups;
+    }
+    const colOf = new Array(pts.length).fill(0);
+    assign.forEach((g, k) => g.forEach(i => colOf[i] = k));
+
+    // points
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const t = easeBack(clamp((time - i * 0.008) / 0.4, 0, 1));
+      const col = COL[colOf[i]];
+      dot(ctx, X(p.x), Y(p.y), 5.2 * S * t, col, '#fff', 1.4 * S);
+    }
+
+    // centers movement
+    for (let k = 0; k < 3; k++) {
+      let q = h.centers[k];
+      if (prev && round > 0) {
+        const e = easeInOut(animT);
+        q = { x: lerp(prev.centers[k].x, h.centers[k].x, e), y: lerp(prev.centers[k].y, h.centers[k].y, e) };
+      }
+      const cx = X(q.x), cy = Y(q.y);
+      // flag pole
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.2 * S; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 34 * S); ctx.stroke();
+      // triangle flag
+      ctx.beginPath(); ctx.moveTo(cx, cy - 34 * S); ctx.lineTo(cx + 20 * S, cy - 27 * S); ctx.lineTo(cx, cy - 19 * S); ctx.closePath();
+      ctx.fillStyle = COL[k]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4 * S; ctx.stroke();
+      // base ring + crosshair
+      ctx.beginPath(); ctx.arc(cx, cy, 12 * S, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+      ctx.strokeStyle = COL[k]; ctx.lineWidth = 2.4 * S; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 5 * S, cy); ctx.lineTo(cx + 5 * S, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 5 * S); ctx.lineTo(cx, cy + 5 * S); ctx.stroke();
+    }
+
+    // legend
+    const bx = W - padX - 174 * S, by = padY;
+    ctx.save();
+    rr(ctx, bx, by, 170 * S, 58 * S, 12 * S); ctx.fillStyle = 'rgba(255,253,248,.92)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(20,40,59,.08)'; ctx.lineWidth = 1; ctx.stroke();
+    text(ctx, '总距离平方', bx + 12 * S, by + 18 * S, { size: 10.5 * S, color: MUTED, weight: 650 });
+    text(ctx, Math.round(h.sse) + '', bx + 158 * S, by + 20 * S, { size: 16 * S, color: INK, weight: 800, align: 'right', mono: true });
+    const barW = 146 * S, ratio = h.sse / 788;
+    rr(ctx, bx + 12 * S, by + 32 * S, barW, 8 * S, 999); ctx.fillStyle = 'rgba(20,40,59,.08)'; ctx.fill();
+    rr(ctx, bx + 12 * S, by + 32 * S, Math.max(4 * S, barW * ratio), 8 * S, 999); ctx.fillStyle = GOLD; ctx.fill();
+    text(ctx, '开局 788 → 现在 ' + Math.round(h.sse) + '（↓' + ((1 - ratio) * 100).toFixed(1) + '%）', bx + 12 * S, by + 53 * S, { size: 9.5 * S, color: MUTED, mono: true });
+    ctx.restore();
+  }
+  setupCanvas('cvKmeans', draw);
+})();
+
+/* =========================================================
+   10  PCA
+========================================================= */
+(() => {
+  // correlated ellipse cloud
+  const R = mulberry32(77);
+  const cloud = [];
+  for (let i = 0; i < 90; i++) {
+    const t = gauss(R), n = gauss(R) * 0.22;
+    // main axis at 45 degrees, variance ratio ~ 95.7% => sigma1/sigma2 ~ 4.7
+    const s1 = 1.5, s2 = 0.32;
+    const u = t * s1, v = n * s2;
+    // rotate 45deg
+    const ang = Math.PI / 4;
+    const x = u * Math.cos(ang) - v * Math.sin(ang);
+    const y = u * Math.sin(ang) + v * Math.cos(ang);
+    cloud.push({ x: 5 + x, y: 5 + y });
+  }
+  let spinT = 0, spinning = false;
+  $('#pcaSpin').addEventListener('click', () => { spinning = true; spinT = 0; });
+
+  function draw(st, time, dt) {
+    const { ctx, W, H, S } = st;
+    if (spinning) { spinT = Math.min(1, spinT + dt / 1.8); if (spinT >= 1) spinning = false; }
+    const ang = spinning ? easeInOut(spinT) * Math.PI / 4 : Math.PI / 4;
+    const padX = W * .10, padY = H * .10;
+    const X = x => padX + x / 10 * (W - 2 * padX);
+    const Y = y => H - padY - y / 10 * (H - 2 * padY);
+    // axes
+    ctx.strokeStyle = '#b9b09e'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(padX, Y(0)); ctx.lineTo(W - padX, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padX, Y(0)); ctx.lineTo(padX, padY); ctx.stroke();
+    text(ctx, '上半年消费', W - padX, Y(0) + 16 * S, { size: 10.5 * S, color: MUTED, align: 'right' });
+    ctx.save(); ctx.translate(17 * S, H / 2); ctx.rotate(-Math.PI / 2); text(ctx, '下半年消费', 0, 0, { size: 10.5 * S, color: MUTED, align: 'center' }); ctx.restore();
+
+    // original projection lines (faint) vs PCA
+    // PCA axes at 45deg through center (5,5)
+    const cx = 5, cy = 5;
+    const ux = { x: Math.cos(ang), y: Math.sin(ang) };
+    const vx = { x: -Math.sin(ang), y: Math.cos(ang) };
+    // draw dashed projection onto new main axis
+    const projT = spinning ? clamp((spinT - .6) / .4, 0, 1) : 1;
+    if (projT > 0) {
+      for (let i = 0; i < cloud.length; i++) {
+        const p = cloud[i];
+        const tproj = (p.x - cx) * ux.x + (p.y - cy) * ux.y;
+        const px = cx + ux.x * tproj, py = cy + ux.y * tproj;
+        ctx.save(); ctx.globalAlpha = .16 * projT;
+        ctx.strokeStyle = VIOLET; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y)); ctx.lineTo(X(px), Y(py)); ctx.stroke(); ctx.restore();
+      }
+    }
+    // draw new axes
+    const L = 3.9;
+    ctx.save();
+    ctx.strokeStyle = VIOLET; ctx.lineWidth = 2.8 * S; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X(cx - ux.x * L), Y(cy - ux.y * L)); ctx.lineTo(X(cx + ux.x * L), Y(cy + ux.y * L)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(124,92,191,.5)'; ctx.lineWidth = 1.8 * S;
+    ctx.beginPath(); ctx.moveTo(X(cx - vx.x * 1.4), Y(cy - vx.y * 1.4)); ctx.lineTo(X(cx + vx.x * 1.4), Y(cy + vx.y * 1.4)); ctx.stroke();
+    ctx.restore();
+    const l1x = Math.min(X(cx + ux.x * L) - 4 * S, W - 8 * S), l1y = Math.max(Y(cy + ux.y * L) - 12 * S, 22 * S);
+    text(ctx, '第一主成分（方差最大）', l1x, l1y, { size: 10.5 * S, color: VIOLET, align: 'right', weight: 750 });
+    const l2x = Math.min(X(cx + vx.x * 1.4) + 6 * S, W - 72 * S), l2y = Math.max(Y(cy + vx.y * 1.4) - 4 * S, 22 * S);
+    text(ctx, '第二主成分', l2x, l2y, { size: 10 * S, color: 'rgba(124,92,191,.8)', weight: 700 });
+
+    // points (animated in)
+    for (let i = 0; i < cloud.length; i++) {
+      const p = cloud[i];
+      const t = easeBack(clamp((time - i * 0.006) / 0.4, 0, 1));
+      const tproj = (p.x - cx) * ux.x + (p.y - cy) * ux.y;
+      const px = cx + ux.x * tproj, py = cy + ux.y * tproj;
+      const showProj = projT > 0.5;
+      dot(ctx, X(showProj ? lerp(p.x, px, .0) : p.x), Y(showProj ? lerp(p.y, py, .0) : p.y), 4.3 * S * t, 'rgba(31,111,139,.75)', '#fff', 1.1 * S);
+    }
+    // variance preserved bars
+    const bx = padX, by = H - 46 * S;
+    const bars = [{ label: '直接砍纵轴', v: 58.5, col: RED }, { label: 'PCA 第一主轴', v: 95.7, col: GOLD }];
+    const showBars = spinning ? clamp((spinT - .2) / .5, 0, 1) : 1;
+    if (showBars > 0) {
+      ctx.save(); ctx.globalAlpha = showBars;
+      const bw = 200 * S;
+      for (let i = 0; i < 2; i++) {
+        const yy = by + i * 20 * S;
+        text(ctx, bars[i].label, bx, yy + 7 * S, { size: 10.5 * S, color: MUTED, weight: 650 });
+        rr(ctx, bx + 86 * S, yy, bw, 10 * S, 999); ctx.fillStyle = 'rgba(20,40,59,.08)'; ctx.fill();
+        rr(ctx, bx + 86 * S, yy, bw * bars[i].v / 100 * easeOut(showBars), 10 * S, 999); ctx.fillStyle = bars[i].col; ctx.fill();
+        text(ctx, bars[i].v + '%', bx + 86 * S + bw + 8 * S, yy + 9 * S, { size: 10.5 * S, color: INK, weight: 750, mono: true });
+      }
+      ctx.restore();
+    }
+  }
+  setupCanvas('cvPca', draw);
+})();
+
+/* =========================================================
+   page-level: nav active, scroll progress, reveal, pca bars
+========================================================= */
+const navLinks = $$('#nav a');
+const secEls = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const bar = $('#scrollBar');
+let ticking = false;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - innerHeight;
+    const p = max > 0 ? scrollY / max : 0;
+    if (bar) bar.style.width = (p * 100) + '%';
+    // active nav
+    const pos = scrollY + innerHeight * 0.35;
+    let cur = 0;
+    secEls.forEach((el, i) => { if (el.offsetTop <= pos) cur = i; });
+    navLinks.forEach((a, i) => a.classList.toggle('active', i === cur));
+  });
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const ioReveal = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); ioReveal.unobserve(e.target); }
+}, { threshold: 0.12 });
+$$('.reveal').forEach(el => ioReveal.observe(el));
+// also add .in to .demo sections for CSS animations (bars)
+const ioDemo = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); ioDemo.unobserve(e.target); }
+}, { threshold: 0.18 });
+$$('.demo').forEach(el => ioDemo.observe(el));
+
+// smooth anchor offset for fixed topbar
+$$('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id.length < 2) return;
+    const el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    const y = el.getBoundingClientRect().top + scrollY - 66;
+    scrollTo({ top: y, behavior: 'smooth' });
+    history.replaceState(null, '', id);
+  });
+});
+
+})();
+
+</script>
+</body>
+</html>
